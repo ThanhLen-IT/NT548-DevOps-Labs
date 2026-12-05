@@ -1,10 +1,20 @@
 # All runs use a mocked AWS provider: these tests do not create AWS resources.
+variables {
+  allowed_ssh_cidr = "203.0.113.10/32"
+}
+
 mock_provider "aws" {
   override_during = plan
 
   mock_data "aws_availability_zones" {
     defaults = {
       names = ["ap-southeast-1a", "ap-southeast-1b"]
+    }
+  }
+
+  mock_data "aws_ssm_parameter" {
+    defaults = {
+      value = "ami-0123456789abcdef0"
     }
   }
 }

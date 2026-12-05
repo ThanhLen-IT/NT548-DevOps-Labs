@@ -1,15 +1,18 @@
 # Lab 1 - Trạng thái thực hiện
 
-## Mốc hiện tại: mã Terraform VPC để kiểm tra và xem trước
+## Terraform: đã có mã cho toàn bộ hạ tầng
 
-Đã bổ sung cấu hình gốc, module VPC và bộ test giả lập. Module NAT Gateway, route tables, Security Groups riêng, EC2 và phần CloudFormation sẽ thực hiện tiếp. Hướng dẫn chạy nằm trong [terraform/README.md](../../terraform/README.md).
+Mã nguồn có đủ 5 module, cấu hình mẫu, output, test mô phỏng và hướng dẫn chạy tại [terraform/README.md](../../terraform/README.md).
+
+Người thực hiện đã xác nhận mốc VPC cũ chạy 4 test thành công và lập plan 5 tài nguyên trên tài khoản AWS thật. Mốc đầy đủ hiện thêm NAT, route tables, SG riêng và EC2; cần chạy lại init/validate/test/plan và triển khai trước khi ghi nhận các kiểm thử AWS.
 
 | Hạng mục | Trạng thái |
 | --- | --- |
-| Terraform VPC, subnet, IGW, Default Security Group | Có mã nguồn |
-| Terraform NAT, route tables, SG riêng, EC2 | Chưa thực hiện |
+| Terraform VPC, subnet, IGW, Default SG | Có mã; mốc VPC đã được người thực hiện kiểm tra test/plan |
+| Terraform NAT, route tables, SG riêng, EC2 | Có mã; chờ triển khai và kiểm thử AWS |
+| Bộ test Terraform mô phỏng | 10 test; kiểm tra kết quả workflow mới nhất |
 | CloudFormation | Chưa thực hiện |
-| Kiểm thử và minh chứng AWS thật | Chưa chạy |
+| Kiểm thử SSH/NAT và minh chứng AWS đầy đủ | Chưa chạy |
 | Báo cáo Word đầy đủ | Chưa lập |
 
-Việc khởi tạo provider, validate và test mô phỏng không chứng minh tài nguyên đã được triển khai trên AWS. Cập nhật trạng thái sau từng lần chạy thật.
+Test mô phỏng không thay thế minh chứng tài nguyên AWS thật. Cập nhật trạng thái và ảnh/log sau mỗi lần triển khai.

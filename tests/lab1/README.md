@@ -1,12 +1,12 @@
 # Kiểm thử Lab 1
 
-## Kiểm thử cấu hình VPC không dùng AWS
+## Kiểm thử cấu hình Terraform không dùng AWS
 
 Trong `terraform/`, chạy `terraform init`, `terraform validate` và `terraform test`.
 
-File `terraform/tests/vpc.tftest.hcl` dùng mock AWS provider, kiểm tra tách subnet, cấp IP public đúng phạm vi, Default SG đóng, bật DNS và CIDR theo biến đầu vào; đồng thời kiểm tra từ chối đầu vào sai.
+Hai file trong `terraform/tests/` dùng mock AWS provider, chạy 10 test cho VPC/subnet/DNS/Default SG, route qua IGW/NAT, SSH theo nguồn, vị trí EC2, IMDSv2, EBS mã hóa và từ chối cấu hình sai.
 
-## Bộ kiểm thử AWS cần thực hiện khi đủ module
+## Bộ kiểm thử AWS cần thực hiện sau triển khai
 
 | Mã | Kiểm tra | Kết quả mong đợi | Hiện trạng |
 | --- | --- | --- | --- |

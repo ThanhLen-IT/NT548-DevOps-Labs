@@ -1,47 +1,61 @@
-# Terraform Lab 1 - Giai đoạn VPC
+# Terraform Lab 1 - Hạ tầng đầy đủ
 
-Mốc hiện tại gồm 1 VPC, 1 subnet dự kiến public, 1 subnet private, 1 Internet Gateway và quản lý Default Security Group với danh sách ingress/egress trống. Chưa thêm route tables, NAT Gateway, Security Groups riêng và EC2.
+Mã Terraform gồm 5 module: VPC, NAT Gateway, route tables, Security Groups và EC2. Hạ tầng có 1 VPC, 2 subnet trong cùng AZ, IGW, NAT/EIP, 2 route table, 2 EC2 Ubuntu Server 24.04 và Security Groups riêng.
 
-Tên public/private mô tả vai trò dự kiến. Subnet public sẽ có đường ra Internet sau khi module route tạo route qua IGW và liên kết đúng subnet. Giai đoạn này dùng `plan` để xem trước; triển khai đầy đủ ở mốc tiếp theo.
+CloudFormation và báo cáo đầy đủ Lab 1 vẫn thực hiện tiếp. Các test mô phỏng chỉ kiểm tra mã, không thay thế minh chứng AWS thật.
 
-## Yêu cầu
+## Chuẩn bị
 
-- Terraform từ 1.10 đến trước 2.0; phiên bản dùng cho kiểm tra tự động là 1.17.3.
-- AWS provider được chọn và khóa bằng `.terraform.lock.hcl`.
-- AWS CLI v2; lệnh `aws sts get-caller-identity --profile nt548` trả về IAM user làm lab.
-- Region mặc định: `ap-southeast-1`.
+- Terraform từ 1.10 đến trước 2.0; CI dùng Terraform 1.17.3.
+- AWS provider được khóa trong `.terraform.lock.hcl`.
+- AWS CLI v2 đã đăng nhập đúng IAM user qua profile `nt548`.
+- Key pair `nt548-lab1-key` đã tạo ở `ap-southeast-1`; file PEM giữ trên máy cá nhân ngoài repo.
+- Quyền EC2/VPC và đọc SSM Parameter Store để lấy AMI Ubuntu theo region.
 
-## 1. Cấu hình profile cho Terraform trên PowerShell
-
-Profile `nt548` đã được đăng nhập bằng `aws login`. Tạo profile `nt548-terraform` để Terraform nhận credentials qua AWS CLI; các câu lệnh sau chỉ sửa cấu hình AWS cục bộ.
+Nếu cần cấu hình profile dùng với Terraform, tại PowerShell chạy:
 
 ```powershell
-aws configure set region ap-southeast-1 --profile nt548
 aws configure set credential_process "aws configure export-credentials --profile nt548 --format process" --profile nt548-terraform
 aws configure set region ap-southeast-1 --profile nt548-terraform
 aws sts get-caller-identity --profile nt548-terraform --no-cli-pager
 ```
 
-ARN ở lệnh cuối phải trỏ đến IAM user của bạn. Nếu phiên hết hạn, chạy `aws login --profile nt548` và chọn lại đúng IAM user. Khi được hỏi cài AWS skills/MCP cho coding agent, có thể chọn `n`.
+Khi phiên hết hạn, chạy `aws login --profile nt548` và chọn đúng IAM user. Cách chia sẻ credentials này được mô tả trong [tài liệu AWS](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html#cli-configure-sign-in-process).
 
-Theo [AWS, mục Sharing Login credentials as process credentials](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html), `credential_process` giúp công cụ/SDK dùng thông tin đăng nhập từ phiên `aws login`.
+## 1. Cấu hình IPv4 SSH
 
-## 2. Tạo cấu hình cá nhân
-
-Tại thư mục gốc repository, vào `terraform/`, rồi copy cấu hình mẫu nếu chưa có file cá nhân:
+Chạy trong thư mục `terraform/`. Giữ file `terraform.tfvars` đã có; nếu chưa có thì copy cấu hình mẫu:
 
 ```powershell
-Set-Location terraform
 if (-not (Test-Path terraform.tfvars)) {
     Copy-Item terraform.tfvars.example terraform.tfvars
 }
 ```
 
-Mặc định dùng VPC `10.54.0.0/16`, subnet public `10.54.1.0/24`, subnet private `10.54.2.0/24`. Để giữ cách chia subnet nhất quán, mốc này nhận VPC IPv4 `/16`. Thay biến `vpc_cidr` nếu mạng mặc định trùng với mạng dự định sử dụng khác.
+Cập nhật IP hiện tại, giữ các thiết lập khác trong file:
 
-## 3. Khởi tạo và kiểm tra
+```powershell
+$labPublicIp = [System.Net.IPAddress]::Parse((Invoke-RestMethod "https://checkip.amazonaws.com").Trim())
+if ($labPublicIp.AddressFamily -ne [System.Net.Sockets.AddressFamily]::InterNetwork) {
+    throw "Can dia chi IPv4 public de cau hinh SSH."
+}
+$labSshSetting = 'allowed_ssh_cidr = "' + $labPublicIp.IPAddressToString + '/32"'
+$labConfig = Get-Content terraform.tfvars -Raw
+if ($labConfig -match '(?m)^[ \t]*allowed_ssh_cidr[ \t]*=') {
+    $labConfig = $labConfig -replace '(?m)^[ \t]*allowed_ssh_cidr[ \t]*=[^\r\n]*', $labSshSetting
+} else {
+    $labConfig += "`n$labSshSetting`n"
+}
+Set-Content terraform.tfvars -Value $labConfig -Encoding utf8
+```
 
-Chạy từng lệnh, chỉ tiếp tục khi lệnh trước thành công:
+Kiểm tra `terraform.tfvars`: `allowed_ssh_cidr` phải là IP hiện tại `/32`; `key_name` mặc định là tên key pair trên AWS, không phải đường dẫn file PEM. Mỗi lần đổi mạng/IP, cập nhật CIDR rồi plan/apply lại để cập nhật rule SSH.
+
+Mặc định: region `ap-southeast-1`, VPC `10.54.0.0/16`, public subnet `10.54.1.0/24`, private subnet `10.54.2.0/24`, instance type `t3.micro` và hai root volume gp3 10 GiB có mã hóa.
+
+## 2. Kiểm tra trước khi triển khai
+
+Chạy lần lượt, chỉ tiếp tục khi lệnh trước thành công:
 
 ```powershell
 terraform init
@@ -51,30 +65,112 @@ terraform test
 terraform plan
 ```
 
-- `init` tải provider theo lock file.
-- `validate` kiểm tra cấu hình.
-- `test` chạy 4 trường hợp bằng mock provider; không tạo tài nguyên AWS và không phải minh chứng triển khai AWS.
-- `plan` đọc danh sách Availability Zone và lập kế hoạch. Nếu state mới, mốc VPC dự kiến **5 to add, 0 to change, 0 to destroy**.
+- `terraform test` chạy 10 test với mock provider, không tạo tài nguyên AWS.
+- `terraform plan` đọc AZ, AMI từ SSM và key pair thực trong region. Nếu key pair không tồn tại trong đúng region hoặc thiếu quyền đọc SSM, sửa lỗi trước khi tiếp tục.
+- Với state mới, kế hoạch đầy đủ dự kiến **21 to add, 0 to change, 0 to destroy**. Số này gồm 5 tài nguyên quản lý VPC, 2 NAT/EIP, 6 route/association, 6 SG/rule và 2 EC2.
+- Workflow `Lab 1 Terraform checks` chỉ chạy fmt/init/validate/test mô phỏng. Pipeline Checkov/triển khai của Lab 2 làm riêng.
 
-Giai đoạn này chưa chạy `apply`. Kiểm thử SSH, NAT và Internet cần các module còn lại cùng tài nguyên được triển khai thật.
+## 3. Triển khai sau khi đã xem plan
 
-Workflow `.github/workflows/lab1-terraform-checks.yml` chạy fmt, init, validate và các test giả lập trên GitHub Actions. Đây là kiểm tra mã Lab 1; không có bước triển khai AWS và không cần AWS secrets. Pipeline triển khai/Checkov của Lab 2 sẽ thực hiện riêng.
+```powershell
+terraform plan -out=lab1.tfplan
+terraform apply lab1.tfplan
+terraform output
+```
 
-Nếu `init` báo checksum provider khác nền tảng, không bỏ qua việc kiểm tra checksum. Gửi thông báo lỗi để bổ sung checksum đúng nền tảng vào lock file.
+Đây là bước tạo tài nguyên AWS thật; EC2, EBS, NAT Gateway và địa chỉ IPv4 public có thể phát sinh phí theo tài khoản và thời gian sử dụng. Khi không cần giữ hạ tầng, dùng quy trình dọn bên dưới.
 
-## Cấu trúc đang có
+Default SG của VPC được quản lý với ingress/egress trống. Hai EC2 dùng SG riêng; public chỉ nhận TCP/22 từ IPv4 `/32` đã cấu hình, private chỉ nhận TCP/22 từ public SG. Egress của hai SG cho phép lưu lượng đi ra; private subnet có default route qua NAT, public subnet có default route qua IGW.
 
-| File | Chức năng |
+AMI được lấy từ [SSM public parameter của Canonical](https://ubuntu.com/aws/docs/aws-how-to/instances/find-ubuntu-images/), theo Ubuntu Server 24.04 AMD64. Các instance yêu cầu IMDSv2 và mã hóa root EBS.
+
+## 4. Chờ EC2 sẵn sàng
+
+```powershell
+$labDeployment = terraform output -json deployment | ConvertFrom-Json
+aws ec2 wait instance-status-ok --instance-ids $labDeployment.public_instance_id $labDeployment.private_instance_id --region $labDeployment.region --profile nt548-terraform
+```
+
+Lệnh wait có thể không in nội dung khi thành công. Kiểm tra `$LASTEXITCODE -eq 0` trước khi tiếp tục.
+
+## 5. SSH từ Windows qua cùng một private key
+
+Chỉ rõ đường dẫn PEM thực tế trên máy; ví dụ cấu trúc thư mục người thực hiện hiện tại dùng file ở `..\..\AWS-Key\nt548-lab1-key.pem` khi đứng trong `terraform/`. Điều chỉnh đường dẫn nếu lưu ở vị trí khác.
+
+```powershell
+$labKeyPath = (Resolve-Path "..\..\AWS-Key\nt548-lab1-key.pem").Path
+$labSshPrincipal = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+icacls.exe $labKeyPath /inheritance:r
+icacls.exe $labKeyPath /grant:r "${labSshPrincipal}:R"
+```
+
+Tạo SSH config cục bộ để ProxyJump dùng đúng key cho cả public và private:
+
+```powershell
+$labDeployment = terraform output -json deployment | ConvertFrom-Json
+$labSshDirectory = Join-Path $env:USERPROFILE ".ssh"
+New-Item -ItemType Directory -Path $labSshDirectory -Force | Out-Null
+$labSshConfig = Join-Path $labSshDirectory "nt548-lab1-tf.config"
+$labKeyForSsh = $labKeyPath.Replace('\', '/')
+@"
+Host nt548-public
+    HostName $($labDeployment.public_instance_ip)
+    User ubuntu
+    IdentityFile "$labKeyForSsh"
+    IdentitiesOnly yes
+
+Host nt548-private
+    HostName $($labDeployment.private_instance_ip)
+    User ubuntu
+    IdentityFile "$labKeyForSsh"
+    IdentitiesOnly yes
+    ProxyJump nt548-public
+"@ | Set-Content -Path $labSshConfig -Encoding ascii
+```
+
+Kết nối, chấp nhận host key khi đã đối chiếu đúng máy:
+
+```powershell
+ssh -F "$labSshConfig" nt548-public
+```
+
+Gõ `exit` để trở lại PowerShell, rồi kiểm tra private:
+
+```powershell
+ssh -F "$labSshConfig" nt548-private
+```
+
+Private key giữ trên Windows, không cần chép lên Public EC2.
+
+## 6. Kiểm tra Internet qua NAT và lưu minh chứng
+
+Sau khi trở lại PowerShell, chạy:
+
+```powershell
+ssh -F "$labSshConfig" nt548-public "hostname; curl -4 -fsS --connect-timeout 10 --max-time 20 https://checkip.amazonaws.com"
+ssh -F "$labSshConfig" nt548-private "hostname; curl -4 -fsS --connect-timeout 10 --max-time 20 https://checkip.amazonaws.com"
+terraform output -raw nat_public_ip
+```
+
+Địa chỉ public mà lệnh curl trên private trả về phải trùng `nat_public_ip`. Đây là minh chứng private đi ra Internet qua NAT. Ghi riêng bằng chứng tài nguyên, route, SG, SSH và kết quả NAT theo [bảng test](../tests/lab1/README.md).
+
+## 7. Dọn tài nguyên
+
+Dùng đúng thư mục state và cấu hình đã triển khai:
+
+```powershell
+terraform plan -destroy
+terraform destroy
+```
+
+Xem danh sách trước khi xác nhận. Việc destroy hạ tầng Terraform không xóa key pair có sẵn vì key pair chỉ được đọc bằng data source. Giữ file state để quản lý đúng các lần cập nhật, nhưng không commit state hoặc plan vào Git.
+
+## Phân công module
+
+| Module | Nội dung |
 | --- | --- |
-| `versions.tf` | Ràng buộc Terraform và AWS provider |
-| `providers.tf` | Region, profile và tags chung |
-| `variables.tf` | Biến và kiểm tra đầu vào |
-| `main.tf` | Chọn Availability Zone và gọi module VPC |
-| `outputs.tf` | Thông tin mạng và resource IDs |
-| `modules/vpc/` | VPC, subnet, IGW và Default Security Group |
-| `tests/vpc.tftest.hcl` | Kiểm thử cấu hình bằng provider giả lập |
-
-## Tài liệu tham khảo
-
-- [HashiCorp: Default Security Group](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/default_security_group): AWS tạo Default SG cùng VPC; Terraform quản lý SG đó, không tạo thêm một SG mặc định khác.
-- [HashiCorp: provider mocking](https://developer.hashicorp.com/terraform/language/tests/mocking).
+| `vpc` | VPC, subnet, IGW và Default SG |
+| `nat-gateway` | EIP và NAT ở subnet public |
+| `route-tables` | Public route qua IGW, private route qua NAT và liên kết subnet |
+| `security-groups` | SG riêng, SSH theo nguồn và các rule egress |
+| `ec2` | Public/Private EC2, key pair, IMDSv2 và EBS mã hóa |

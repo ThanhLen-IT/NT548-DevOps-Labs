@@ -3,11 +3,11 @@ NT548 - AWS Infrastructure and CI/CD with Terraform, CloudFormation and Jenkins
 
 ## Trạng thái
 
-Đang phát triển Lab 1 trên nhánh `feat/lab1-infrastructure`. Mốc hiện tại có cấu hình Terraform gốc và module VPC để kiểm tra và xem trước kế hoạch. Các module còn lại và CloudFormation sẽ thực hiện tiếp.
+Đang phát triển Lab 1 trên nhánh `feat/lab1-infrastructure`. Mã Terraform đã có đủ 5 module VPC, NAT Gateway, route tables, Security Groups và EC2 để kiểm tra và triển khai. CloudFormation và báo cáo đầy đủ sẽ thực hiện tiếp.
 
 | Nội dung | Vị trí |
 | --- | --- |
-| Hướng dẫn chạy mốc VPC trên Windows | [terraform/README.md](terraform/README.md) |
+| Hướng dẫn Terraform trên Windows | [terraform/README.md](terraform/README.md) |
 | Trạng thái Lab 1 | [docs/lab1/README.md](docs/lab1/README.md) |
 | Kiểm thử Lab 1 | [tests/lab1/README.md](tests/lab1/README.md) |
 | Kiểm thử tự động không triển khai AWS | `.github/workflows/lab1-terraform-checks.yml` |
