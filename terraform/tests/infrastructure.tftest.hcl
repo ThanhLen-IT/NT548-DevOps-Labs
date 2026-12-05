@@ -1,4 +1,5 @@
-# Read-only plans with mocked AWS APIs; no real infrastructure is created.
+# Simulated applies with a mocked AWS provider; no real AWS resources are created.
+# Resolved IDs are needed to assert routing and security group relationships.
 variables {
   allowed_ssh_cidr = "203.0.113.10/32"
 }
@@ -30,7 +31,7 @@ override_resource {
 }
 
 run "route_destinations_and_targets" {
-  command = plan
+  command = apply
 
   assert {
     condition = (
@@ -46,7 +47,7 @@ run "route_destinations_and_targets" {
 }
 
 run "ssh_is_limited_to_operator_and_bastion" {
-  command = plan
+  command = apply
 
   assert {
     condition = (
@@ -64,7 +65,7 @@ run "ssh_is_limited_to_operator_and_bastion" {
 }
 
 run "ec2_isolation_and_hardening" {
-  command = plan
+  command = apply
 
   assert {
     condition = (
