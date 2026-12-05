@@ -1,0 +1,5 @@
+# Copy this file to terraform.tfvars. The local copy is ignored by Git.
+aws_region   = "ap-southeast-1"
+aws_profile  = "nt548-terraform"
+project_name = "nt548-lab1-tf"
+vpc_cidr     = "10.54.0.0/16"
