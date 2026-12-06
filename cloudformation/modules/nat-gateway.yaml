@@ -1,0 +1,57 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Lab 1 - Public NAT Gateway and EIP
+Parameters:
+  ProjectName:
+    Type: String
+    Default: nt548-lab1-cf
+    AllowedPattern: ^[a-z][a-z0-9-]{2,30}$
+  PublicSubnetId:
+    Type: AWS::EC2::Subnet::Id
+Resources:
+  NatEip:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags:
+      - Key: Name
+        Value:
+          Fn::Sub: ${ProjectName}-nat-eip
+      - Key: Project
+        Value:
+          Ref: ProjectName
+      - Key: Course
+        Value: NT548
+      - Key: Lab
+        Value: Lab1
+      - Key: ManagedBy
+        Value: CloudFormation
+  NatGateway:
+    Type: AWS::EC2::NatGateway
+    Properties:
+      AllocationId:
+        Fn::GetAtt:
+        - NatEip
+        - AllocationId
+      SubnetId:
+        Ref: PublicSubnetId
+      ConnectivityType: public
+      Tags:
+      - Key: Name
+        Value:
+          Fn::Sub: ${ProjectName}-nat
+      - Key: Project
+        Value:
+          Ref: ProjectName
+      - Key: Course
+        Value: NT548
+      - Key: Lab
+        Value: Lab1
+      - Key: ManagedBy
+        Value: CloudFormation
+Outputs:
+  NatGatewayId:
+    Value:
+      Ref: NatGateway
+  NatPublicIp:
+    Value:
+      Ref: NatEip

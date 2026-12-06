@@ -1,0 +1,33 @@
+
+# Terraform cache and state
+**/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+
+# Local configuration
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+.env
+.env.*
+!.env.example
+
+# Private keys
+*.pem
+*.ppk
+*.key
+
+# Generated templates
+cloudformation/packaged*.yaml
+cloudformation/packaged*.yml
+
+# Python
+.venv/
+__pycache__/
+*.pyc

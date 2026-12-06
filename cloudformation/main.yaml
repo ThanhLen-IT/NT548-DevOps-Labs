@@ -1,0 +1,217 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: NT548 Lab 1 - Five nested stacks; package before deployment
+Parameters:
+  ProjectName:
+    Type: String
+    Default: nt548-lab1-cf
+    AllowedPattern: ^[a-z][a-z0-9-]{2,30}$
+  VpcCidr:
+    Type: String
+    Default: 10.54.0.0/16
+    AllowedPattern: ^([0-9]{1,3}\.){2}0\.0/16$
+  AllowedSshCidr:
+    Type: String
+    AllowedPattern: ^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/32$
+    ConstraintDescription: Use one IPv4 address followed by /32.
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+    Default: nt548-lab1-key
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues:
+    - t2.micro
+    - t3.micro
+    - t3.small
+    - t3.medium
+  UbuntuAmi:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+Resources:
+  Network:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/vpc.yaml
+      Parameters:
+        ProjectName:
+          Ref: ProjectName
+        VpcCidr:
+          Ref: VpcCidr
+      TimeoutInMinutes: 30
+  Nat:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/nat-gateway.yaml
+      Parameters:
+        ProjectName:
+          Ref: ProjectName
+        PublicSubnetId:
+          Fn::GetAtt:
+          - Network
+          - Outputs.PublicSubnetId
+      TimeoutInMinutes: 30
+  Routes:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/route-tables.yaml
+      Parameters:
+        ProjectName:
+          Ref: ProjectName
+        VpcId:
+          Fn::GetAtt:
+          - Network
+          - Outputs.VpcId
+        PublicSubnetId:
+          Fn::GetAtt:
+          - Network
+          - Outputs.PublicSubnetId
+        PrivateSubnetId:
+          Fn::GetAtt:
+          - Network
+          - Outputs.PrivateSubnetId
+        InternetGatewayId:
+          Fn::GetAtt:
+          - Network
+          - Outputs.InternetGatewayId
+        NatGatewayId:
+          Fn::GetAtt:
+          - Nat
+          - Outputs.NatGatewayId
+      TimeoutInMinutes: 30
+  SecurityGroups:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/security-groups.yaml
+      Parameters:
+        ProjectName:
+          Ref: ProjectName
+        VpcId:
+          Fn::GetAtt:
+          - Network
+          - Outputs.VpcId
+        AllowedSshCidr:
+          Ref: AllowedSshCidr
+      TimeoutInMinutes: 30
+  Compute:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: modules/ec2.yaml
+      Parameters:
+        ProjectName:
+          Ref: ProjectName
+        PublicSubnetId:
+          Fn::GetAtt:
+          - Network
+          - Outputs.PublicSubnetId
+        PrivateSubnetId:
+          Fn::GetAtt:
+          - Network
+          - Outputs.PrivateSubnetId
+        PublicSecurityGroupId:
+          Fn::GetAtt:
+          - SecurityGroups
+          - Outputs.PublicSecurityGroupId
+        PrivateSecurityGroupId:
+          Fn::GetAtt:
+          - SecurityGroups
+          - Outputs.PrivateSecurityGroupId
+        KeyName:
+          Ref: KeyName
+        InstanceType:
+          Ref: InstanceType
+        AmiId:
+          Ref: UbuntuAmi
+      TimeoutInMinutes: 30
+    DependsOn: Routes
+Outputs:
+  Region:
+    Value:
+      Ref: AWS::Region
+  AllowedSshCidr:
+    Value:
+      Ref: AllowedSshCidr
+  KeyName:
+    Value:
+      Ref: KeyName
+  SshUser:
+    Value: ubuntu
+  VpcId:
+    Value:
+      Fn::GetAtt:
+      - Network
+      - Outputs.VpcId
+  PublicSubnetId:
+    Value:
+      Fn::GetAtt:
+      - Network
+      - Outputs.PublicSubnetId
+  PrivateSubnetId:
+    Value:
+      Fn::GetAtt:
+      - Network
+      - Outputs.PrivateSubnetId
+  InternetGatewayId:
+    Value:
+      Fn::GetAtt:
+      - Network
+      - Outputs.InternetGatewayId
+  DefaultSecurityGroupId:
+    Value:
+      Fn::GetAtt:
+      - Network
+      - Outputs.DefaultSecurityGroupId
+  NatGatewayId:
+    Value:
+      Fn::GetAtt:
+      - Nat
+      - Outputs.NatGatewayId
+  NatPublicIp:
+    Value:
+      Fn::GetAtt:
+      - Nat
+      - Outputs.NatPublicIp
+  PublicRouteTableId:
+    Value:
+      Fn::GetAtt:
+      - Routes
+      - Outputs.PublicRouteTableId
+  PrivateRouteTableId:
+    Value:
+      Fn::GetAtt:
+      - Routes
+      - Outputs.PrivateRouteTableId
+  PublicSecurityGroupId:
+    Value:
+      Fn::GetAtt:
+      - SecurityGroups
+      - Outputs.PublicSecurityGroupId
+  PrivateSecurityGroupId:
+    Value:
+      Fn::GetAtt:
+      - SecurityGroups
+      - Outputs.PrivateSecurityGroupId
+  PublicInstanceId:
+    Value:
+      Fn::GetAtt:
+      - Compute
+      - Outputs.PublicInstanceId
+  PrivateInstanceId:
+    Value:
+      Fn::GetAtt:
+      - Compute
+      - Outputs.PrivateInstanceId
+  PublicInstanceIp:
+    Value:
+      Fn::GetAtt:
+      - Compute
+      - Outputs.PublicInstanceIp
+  PublicInstancePrivateIp:
+    Value:
+      Fn::GetAtt:
+      - Compute
+      - Outputs.PublicInstancePrivateIp
+  PrivateInstanceIp:
+    Value:
+      Fn::GetAtt:
+      - Compute
+      - Outputs.PrivateInstanceIp

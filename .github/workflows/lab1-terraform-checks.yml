@@ -1,0 +1,49 @@
+name: Lab 1 Terraform checks
+
+on:
+  push:
+    branches: [feat/lab1-infrastructure]
+    paths:
+      - terraform/**
+      - .github/workflows/lab1-terraform-checks.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - terraform/**
+      - .github/workflows/lab1-terraform-checks.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: terraform
+    env:
+      TF_IN_AUTOMATION: "true"
+      AWS_EC2_METADATA_DISABLED: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+      - name: Initialize provider without a remote backend
+        run: terraform init -backend=false -input=false -lockfile=readonly -no-color
+      - name: Validate
+        run: terraform validate -no-color
+      - name: Run offline VPC tests
+        run: terraform test -no-color
