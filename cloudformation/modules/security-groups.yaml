@@ -1,0 +1,87 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Lab 1 - Public /32 SSH and private SSH through public SG
+Parameters:
+  ProjectName:
+    Type: String
+    Default: nt548-lab1-cf
+    AllowedPattern: ^[a-z][a-z0-9-]{2,30}$
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  AllowedSshCidr:
+    Type: String
+    AllowedPattern: ^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/32$
+    ConstraintDescription: Use one IPv4 address followed by /32.
+Resources:
+  PublicSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId:
+        Ref: VpcId
+      GroupDescription: Public EC2 SSH from operator IPv4 /32
+      Tags:
+      - Key: Name
+        Value:
+          Fn::Sub: ${ProjectName}-public-sg
+      - Key: Project
+        Value:
+          Ref: ProjectName
+      - Key: Course
+        Value: NT548
+      - Key: Lab
+        Value: Lab1
+      - Key: ManagedBy
+        Value: CloudFormation
+      SecurityGroupIngress:
+      - IpProtocol: tcp
+        FromPort: 22
+        ToPort: 22
+        CidrIp:
+          Ref: AllowedSshCidr
+        Description: SSH from the operator IPv4 /32
+      SecurityGroupEgress:
+      - IpProtocol: '-1'
+        CidrIp: 0.0.0.0/0
+        Description: Allow outbound IPv4 traffic
+  PrivateSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId:
+        Ref: VpcId
+      GroupDescription: Private EC2 SSH from public EC2 SG
+      Tags:
+      - Key: Name
+        Value:
+          Fn::Sub: ${ProjectName}-private-sg
+      - Key: Project
+        Value:
+          Ref: ProjectName
+      - Key: Course
+        Value: NT548
+      - Key: Lab
+        Value: Lab1
+      - Key: ManagedBy
+        Value: CloudFormation
+      SecurityGroupIngress:
+      - IpProtocol: tcp
+        FromPort: 22
+        ToPort: 22
+        SourceSecurityGroupId:
+          Fn::GetAtt:
+          - PublicSecurityGroup
+          - GroupId
+        Description: SSH through public EC2
+      SecurityGroupEgress:
+      - IpProtocol: '-1'
+        CidrIp: 0.0.0.0/0
+        Description: Allow outbound IPv4 through NAT
+Outputs:
+  PublicSecurityGroupId:
+    Value:
+      Fn::GetAtt:
+      - PublicSecurityGroup
+      - GroupId
+  PrivateSecurityGroupId:
+    Value:
+      Fn::GetAtt:
+      - PrivateSecurityGroup
+      - GroupId

@@ -1,0 +1,27 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LabTemplateBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:GetBucketLocation",
+        "s3:ListBucket",
+        "s3:PutBucketPublicAccessBlock",
+        "s3:DeleteBucket"
+      ],
+      "Resource": "arn:aws:s3:::nt548-lab1-artifacts-ACCOUNT_ID-ap-southeast-1"
+    },
+    {
+      "Sid": "LabTemplatesOnly",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::nt548-lab1-artifacts-ACCOUNT_ID-ap-southeast-1/lab1/*"
+    }
+  ]
+}

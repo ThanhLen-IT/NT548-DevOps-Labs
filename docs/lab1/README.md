@@ -1,18 +1,15 @@
 # Lab 1 - Trạng thái thực hiện
 
-## Terraform: đã có mã cho toàn bộ hạ tầng
+## Câu 1 Terraform
 
-Mã nguồn có đủ 5 module, cấu hình mẫu, output, test mô phỏng và hướng dẫn chạy tại [terraform/README.md](../../terraform/README.md).
+Đã có đủ năm module và hướng dẫn trong [terraform/README.md](../../terraform/README.md). Người thực hiện xác nhận: validate hợp lệ; 10 test mock đạt; tạo 21 tài nguyên trên AWS; SSH public/private và curl private ra NAT EIP 54.179.62.119 thành công. Đã xóa 21 tài nguyên và terraform state list trống. Key pair có sẵn giữ lại.
 
-Người thực hiện đã xác nhận mốc VPC cũ chạy 4 test thành công và lập plan 5 tài nguyên trên tài khoản AWS thật. Mốc đầy đủ hiện thêm NAT, route tables, SG riêng và EC2; cần chạy lại init/validate/test/plan và triển khai trước khi ghi nhận các kiểm thử AWS.
+Ảnh và kết quả được lưu trong báo cáo Google Docs. Ảnh Public SG ban đầu dùng 117.5.143.12/32; lần SSH thành công sau cùng dùng mạng 4G và nguồn 171.253.179.68/32. Cần phân biệt thời điểm khi đối chiếu ảnh.
 
-| Hạng mục | Trạng thái |
-| --- | --- |
-| Terraform VPC, subnet, IGW, Default SG | Có mã; mốc VPC đã được người thực hiện kiểm tra test/plan |
-| Terraform NAT, route tables, SG riêng, EC2 | Có mã; chờ triển khai và kiểm thử AWS |
-| Bộ test Terraform mô phỏng | 10 test; kiểm tra kết quả workflow mới nhất |
-| CloudFormation | Chưa thực hiện |
-| Kiểm thử SSH/NAT và minh chứng AWS đầy đủ | Chưa chạy |
-| Báo cáo Word đầy đủ | Chưa lập |
+## Câu 2 CloudFormation
 
-Test mô phỏng không thay thế minh chứng tài nguyên AWS thật. Cập nhật trạng thái và ảnh/log sau mỗi lần triển khai.
+Có mã root và năm nested template, hướng dẫn package/deploy/SSH/dọn, policy S3 mẫu giới hạn bucket lab, bảng test và workflow cfn-lint.
+
+**Chưa triển khai hoặc kiểm thử CloudFormation trên AWS.** Không dùng ảnh Câu 1 cho Câu 2. Default SG AWS tự tạo, giữ rule mặc định và không gắn vào hai EC2; không ghi nó trống như Terraform.
+
+Bước tiếp: lấy mã, kiểm tra IAM/S3, tạo bucket template, validate/package, rồi deploy. Hướng dẫn: [cloudformation/README.md](../../cloudformation/README.md). Cập nhật trạng thái theo kết quả thực tế.
