@@ -2,14 +2,14 @@ name: Lab 1 Terraform checks
 
 on:
   push:
-    branches: [feat/lab1-infrastructure]
+    branches: [feat/lab1-infrastructure, main]
     paths:
-      - terraform/**
+      - lab1/terraform/**
       - .github/workflows/lab1-terraform-checks.yml
   pull_request:
     branches: [main]
     paths:
-      - terraform/**
+      - lab1/terraform/**
       - .github/workflows/lab1-terraform-checks.yml
 
 permissions:
@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: terraform
+        working-directory: lab1/terraform
     env:
       TF_IN_AUTOMATION: "true"
       AWS_EC2_METADATA_DISABLED: "true"

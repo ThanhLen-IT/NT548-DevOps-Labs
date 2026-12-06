@@ -4,7 +4,7 @@
 
 Template gốc `main.yaml` gọi năm nested stack trong `modules/`: VPC, NAT Gateway, route tables, Security Groups và EC2. Cùng mô hình mạng như Terraform; tên tài nguyên có tiền tố `nt548-lab1-cf` để phân biệt.
 
-Đã kiểm tra tĩnh và triển khai AWS thực tế ngày 06/12/2026: root stack và năm nested stack CREATE_COMPLETE; SSH public/private và Internet qua NAT thành công; sau đó cả sáu stack DELETE_COMPLETE và bucket S3 được xóa. Minh chứng trong evidence/lab1/cloudformation/. Khi chạy lại, ghi kết quả mới và không dùng IP Terraform cũ.
+Đã kiểm tra tĩnh và triển khai AWS thực tế ngày 06/12/2026: root stack và năm nested stack CREATE_COMPLETE; SSH public/private và Internet qua NAT thành công; sau đó cả sáu stack DELETE_COMPLETE và bucket S3 được xóa. Minh chứng trong lab1/evidence/cloudformation/. Khi chạy lại, ghi kết quả mới và không dùng IP Terraform cũ.
 
 VPC: `10.54.0.0/16`; public subnet `10.54.1.0/24`; private subnet `10.54.2.0/24`; cùng AZ đầu tiên khả dụng trong region. Public EC2 có IPv4 public; private EC2 không có. NAT/EIP ở public subnet; public route qua IGW, private route qua NAT. SSH public chỉ từ IPv4 /32; SSH private chỉ từ Public SG. Hai EC2 Ubuntu 24.04 AMD64, IMDSv2 bắt buộc, EBS gp3 10 GiB mã hóa.
 
@@ -12,10 +12,12 @@ VPC: `10.54.0.0/16`; public subnet `10.54.1.0/24`; private subnet `10.54.2.0/24`
 
 ## 1. Chuẩn bị
 
-Chạy PowerShell tại thư mục gốc repo. Công cụ Terraform và AWS CLI đã có; CloudFormation dùng AWS CLI, không cần cài thêm một CLI riêng.
+Từ gốc repo, cập nhật mã trên `main`, sau đó vào thư mục `lab1/`. Các lệnh `cloudformation/...` và `evidence/...` bên dưới tính từ `lab1/`. Công cụ Terraform và AWS CLI đã có; CloudFormation dùng AWS CLI, không cần cài thêm một CLI riêng.
 
 ```powershell
-git pull --ff-only origin feat/lab1-infrastructure
+git switch main
+git pull --ff-only origin main
+Set-Location .\lab1
 aws login --profile nt548
 aws sts get-caller-identity --profile nt548-terraform --no-cli-pager
 ```
@@ -31,8 +33,8 @@ IAM user cần quyền CloudFormation, EC2/VPC, đọc SSM và đọc/ghi bucket
 Sau khi đăng nhập và kiểm tra danh tính, lưu log của lần thực hành mới:
 
 ```powershell
-New-Item -ItemType Directory -Path ".\evidence\lab1\cloudformation" -Force | Out-Null
-Start-Transcript -Path ".\evidence\lab1\cloudformation\cloudformation-run.log" -Append
+New-Item -ItemType Directory -Path ".\evidence\cloudformation" -Force | Out-Null
+Start-Transcript -Path ".\evidence\cloudformation\cloudformation-run.log" -Append
 ```
 
 Lần CloudFormation đã báo cáo có 27 ảnh gốc, không có transcript lịch sử đầy đủ. Hướng dẫn này bổ sung transcript cho lần thực hành sau.
@@ -116,7 +118,7 @@ aws ec2 wait instance-status-ok --instance-ids $cfOutputs.PublicInstanceId $cfOu
 Sau khi wait thành công, tạo file config riêng, giữ PEM trên Windows:
 
 ```powershell
-$cfKey = (Resolve-Path "..\AWS-Key\nt548-lab1-key.pem").Path.Replace('\', '/')
+$cfKey = (Resolve-Path "D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\AWS-Key\nt548-lab1-key.pem").Path.Replace('\', '/')
 $cfSshDirectory = Join-Path $env:USERPROFILE ".ssh"
 New-Item -ItemType Directory -Path $cfSshDirectory -Force | Out-Null
 $cfSshConfig = Join-Path $cfSshDirectory "nt548-lab1-cf.config"
@@ -152,7 +154,7 @@ ip -4 -br addr
 curl -4 -fsS --connect-timeout 10 --max-time 20 https://checkip.amazonaws.com
 ```
 
-Đối chiếu IP curl với `$cfOutputs.NatPublicIp` trong PowerShell. Chỉ đánh Đạt khi đã chạy và đối chiếu thành công. Xem bảng [kiểm thử Câu 2](../tests/lab1/cloudformation.md).
+Đối chiếu IP curl với `$cfOutputs.NatPublicIp` trong PowerShell. Chỉ đánh Đạt khi đã chạy và đối chiếu thành công. Xem bảng [kiểm thử Câu 2](../tests/cloudformation.md).
 
 Nếu IP mạng thay đổi, đọc IP mới và cập nhật `$cfSshCidr`, chạy lại deploy với cùng tên stack và template, rồi kiểm tra rule SSH. Không mở 0.0.0.0/0.
 

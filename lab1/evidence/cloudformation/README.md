@@ -2,9 +2,9 @@
 
 Gói minh chứng gồm 27 ảnh gốc người thực hiện gửi trong cuộc hội thoại ngày 06/12/2026 (giờ Việt Nam). Ảnh được đổi tên để đối chiếu với Hình 2.1–2.10 trong báo cáo; không chỉnh sửa nội dung hoặc tái tạo kết quả terminal.
 
-## Cách đặt vào repo
+## Vị trí trong repo
 
-Giải nén ZIP tại thư mục gốc NT548-DevOps-Labs. Cấu trúc có sẵn: evidence/lab1/cloudformation/screenshots/.
+Ảnh được lưu tại `lab1/evidence/cloudformation/screenshots/`. Thư mục lồng khi giải nén ZIP đã được gom lại; nội dung ảnh được giữ nguyên. `manifest.json` dùng đường dẫn tương đối từ thư mục chứa manifest.
 
 ## Kết quả đã quan sát
 

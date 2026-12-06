@@ -16,4 +16,4 @@ Chỉ dùng tài nguyên có tên/tag nt548-lab1-cf và ID từ Outputs của ro
 
 Default SG bản CloudFormation giữ rule mặc định AWS, khác bản Terraform. Không ghi default SG trống ở Câu 2. Chụp cấu hình thực tế và xác nhận cả hai EC2 dùng SG riêng.
 
-Tài liệu lệnh: [cloudformation/README.md](../../cloudformation/README.md). Kiểm tra tĩnh bằng cfn-lint không thay thế test AWS. Nếu kết nối lỗi, ghi thông báo/điều kiện thử, không tự ghi Đạt.
+Tài liệu lệnh: [cloudformation/README.md](../cloudformation/README.md). Kiểm tra tĩnh bằng cfn-lint không thay thế test AWS. Nếu kết nối lỗi, ghi thông báo/điều kiện thử, không tự ghi Đạt.

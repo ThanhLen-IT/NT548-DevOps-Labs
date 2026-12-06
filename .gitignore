@@ -24,8 +24,8 @@ crash.*.log
 *.key
 
 # Generated templates
-cloudformation/packaged*.yaml
-cloudformation/packaged*.yml
+**/cloudformation/packaged*.yaml
+**/cloudformation/packaged*.yml
 
 # Python
 .venv/
