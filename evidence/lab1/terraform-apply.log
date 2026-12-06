@@ -1,0 +1,54 @@
+**********************
+PowerShell transcript start
+Start time: 20261205235452
+Username: KLEN\ASUS
+RunAs User: KLEN\ASUS
+Configuration Name: 
+Machine: KLEN (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Users\ASUS\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe -noexit -command try { . "c:\Users\ASUS\AppData\Local\Programs\Microsoft VS Code\fd90a6deb0\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 25128
+PSVersion: 7.7.0
+PSEdition: Core
+GitCommitId: 7.7.0
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is ..\evidence\lab1\terraform-apply.log
+]633;D;0]633;A]633;P;Cwd=D:\x5cWorkspaces\x5cNt548-DevOps\x5cLabs\x5cNT548-DevOps-Labs\x5cNT548-DevOps-Labs\x5cterraformPS D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\NT548-DevOps-Labs\terraform> ]633;B
+PS>terraform plan -out=lab1.tfplan
+
+]633;D;1]633;A]633;P;Cwd=D:\x5cWorkspaces\x5cNt548-DevOps\x5cLabs\x5cNT548-DevOps-Labs\x5cNT548-DevOps-Labs\x5cterraformPS D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\NT548-DevOps-Labs\terraform> ]633;B
+PS>terraform plan -help
+
+]633;D;0]633;A]633;P;Cwd=D:\x5cWorkspaces\x5cNt548-DevOps\x5cLabs\x5cNT548-DevOps-Labs\x5cNT548-DevOps-Labs\x5cterraformPS D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\NT548-DevOps-Labs\terraform> ]633;B
+PS>terraform plan "-out=lab1.tfplan"
+
+]633;D;0]633;A]633;P;Cwd=D:\x5cWorkspaces\x5cNt548-DevOps\x5cLabs\x5cNT548-DevOps-Labs\x5cNT548-DevOps-Labs\x5cterraformPS D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\NT548-DevOps-Labs\terraform> ]633;B
+PS>terraform apply "lab1.tfplan"
+
+]633;D;0]633;A]633;P;Cwd=D:\x5cWorkspaces\x5cNt548-DevOps\x5cLabs\x5cNT548-DevOps-Labs\x5cNT548-DevOps-Labs\x5cterraformPS D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\NT548-DevOps-Labs\terraform> ]633;B
+]633;D]633;A]633;P;Cwd=D:\x5cWorkspaces\x5cNt548-DevOps\x5cLabs\x5cNT548-DevOps-Labs\x5cNT548-DevOps-Labs\x5cterraformPS D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\NT548-DevOps-Labs\terraform> ]633;B
+]633;D]633;A]633;P;Cwd=D:\x5cWorkspaces\x5cNt548-DevOps\x5cLabs\x5cNT548-DevOps-Labs\x5cNT548-DevOps-Labs\x5cterraformPS D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\NT548-DevOps-Labs\terraform> ]633;B
+PS>terraform output
+security_config = {
+  "private_group_id" = "sg-0d8c6ef356640a6dc"
+  "private_ssh_cidr" = tostring(null)
+  "private_ssh_from_port" = 22
+  "private_ssh_source" = "sg-0c6538b08fb2493c9"
+  "private_ssh_to_port" = 22
+  "public_group_id" = "sg-0c6538b08fb2493c9"
+  "public_ssh_cidr" = "117.5.143.12/32"
+  "public_ssh_from_port" = 22
+  "public_ssh_to_port" = 22
+}
+vpc_id = "vpc-0e418c0b2b0ec2fab"
+]633;D;0]633;A]633;P;Cwd=D:\x5cWorkspaces\x5cNt548-DevOps\x5cLabs\x5cNT548-DevOps-Labs\x5cNT548-DevOps-Labs\x5cterraformPS D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\NT548-DevOps-Labs\terraform> ]633;B
+PS>Stop-Transcript
+**********************
+PowerShell transcript end
+End time: 20261206000732
+**********************
