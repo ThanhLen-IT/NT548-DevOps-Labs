@@ -382,13 +382,12 @@ Minh chứng được lưu tại `evidence/terraform-apply.log` và `evidence/cl
 
 | Lỗi | Kiểm tra và xử lý |
 | --- | --- |
+| PowerShell không nhận lệnh `aws` | Nạp lại PATH hệ thống/người dùng, sau đó kiểm tra `aws --version` |
 | `No valid credential sources found` | Chạy `aws login --profile nt548`, rồi kiểm tra STS qua nt548-terraform |
 | `no matching EC2 Key Pair found` | Kiểm tra key đúng account/region và đúng tên; file PEM có trên máy chưa chứng minh key tồn tại trên AWS |
 | `Too many command line arguments` khi plan | Dùng `terraform plan "-out=lab1.tfplan"` trong PowerShell |
 | `Can't open user config file` | Khai báo lại biến đường dẫn SSH config, kiểm tra Test-Path |
 | `Connection timed out` | Đối chiếu IP nguồn hiện tại với SG /32; kiểm tra public IP, instance Running/status checks, route IGW; giữ đúng mạng khi thử |
-| `Permission denied (publickey)` | Đã tới SSH nhưng xác thực lỗi; kiểm tra user ubuntu và PEM đúng key pair |
-| `UNPROTECTED PRIVATE KEY FILE` | Sửa quyền PEM bằng icacls theo bước 4 |
 
 ## 9. Cộng tác và lưu mã
 
