@@ -1,6 +1,6 @@
 # Lab 1 - CloudFormation
 
-## Mô hình và trạng thái
+## Mô hình và kết quả thực hiện
 
 Template gốc `main.yaml` gọi năm nested stack trong `modules/`: VPC, NAT Gateway, route tables, Security Groups và EC2. Cùng mô hình mạng như Terraform; tên tài nguyên có tiền tố `nt548-lab1-cf` để phân biệt.
 
@@ -37,7 +37,7 @@ New-Item -ItemType Directory -Path ".\evidence\cloudformation" -Force | Out-Null
 Start-Transcript -Path ".\evidence\cloudformation\cloudformation-run.log" -Append
 ```
 
-Lần CloudFormation đã báo cáo có 27 ảnh gốc, không có transcript lịch sử đầy đủ. Hướng dẫn này bổ sung transcript cho lần thực hành sau.
+Minh chứng của lần thực hành đã hoàn tất gồm [27 ảnh gốc và manifest](../evidence/cloudformation/README.md). Các lệnh trong các mục 1–6 là hướng dẫn chạy lại mã nguồn.
 
 ## 2. Bucket chứa template
 
@@ -59,7 +59,7 @@ aws s3api create-bucket --bucket $cfBucket --region $cfRegion --create-bucket-co
 aws s3api put-public-access-block --bucket $cfBucket --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true --region $cfRegion --profile $cfProfile --no-cli-pager
 ```
 
-Bucket không cần public. Dừng và xử lý nếu có AccessDenied hoặc BucketAlreadyExists; không lấy bucket thuộc người khác.
+Bucket chứa template được bật Block all public access.
 
 ## 3. Kiểm tra và đóng gói
 
@@ -94,7 +94,7 @@ Lệnh sau tạo tài nguyên AWS thật (EC2, EBS, NAT Gateway, IPv4 public có
 aws cloudformation deploy --template-file .\cloudformation\packaged.yaml --stack-name $cfStackName --parameter-overrides ProjectName=nt548-lab1-cf VpcCidr=10.54.0.0/16 AllowedSshCidr=$cfSshCidr KeyName=nt548-lab1-key InstanceType=t3.micro --tags Course=NT548 Lab=Lab1 ManagedBy=CloudFormation Project=nt548-lab1-cf --region $cfRegion --profile $cfProfile --no-cli-pager
 ```
 
-Không cần CAPABILITY_IAM vì template không tạo IAM/Lambda. Chờ CREATE_COMPLETE trước khi ghi thành công. Khi lỗi, xem Events của root stack và nested stack liên quan; không deploy lặp khi root stack còn ROLLBACK_COMPLETE (phải xem nguyên nhân và xóa stack lỗi trước).
+Template không tạo IAM/Lambda nên lệnh deploy không cần CAPABILITY_IAM. Kết quả thực hành: root stack và năm nested stack đều CREATE_COMPLETE.
 
 ```powershell
 aws cloudformation describe-stacks --stack-name $cfStackName --region $cfRegion --profile $cfProfile --query "Stacks[0].{Status:StackStatus,Outputs:Outputs}" --output json --no-cli-pager
@@ -154,7 +154,7 @@ ip -4 -br addr
 curl -4 -fsS --connect-timeout 10 --max-time 20 https://checkip.amazonaws.com
 ```
 
-Đối chiếu IP curl với `$cfOutputs.NatPublicIp` trong PowerShell. Chỉ đánh Đạt khi đã chạy và đối chiếu thành công. Xem bảng [kiểm thử Câu 2](../tests/cloudformation.md).
+Đối chiếu IP curl với `$cfOutputs.NatPublicIp` trong PowerShell. Lần thực hành đã ghi nhận hai giá trị cùng bằng 13.251.83.98. Xem [kết quả kiểm thử Câu 2](../tests/cloudformation.md).
 
 Nếu IP mạng thay đổi, đọc IP mới và cập nhật `$cfSshCidr`, chạy lại deploy với cùng tên stack và template, rồi kiểm tra rule SSH. Không mở 0.0.0.0/0.
 
@@ -167,7 +167,7 @@ aws cloudformation delete-stack --stack-name $cfStackName --region $cfRegion --p
 aws cloudformation wait stack-delete-complete --stack-name $cfStackName --region $cfRegion --profile $cfProfile
 ```
 
-Chỉ ghi xóa thành công khi wait có exit code 0 và tài nguyên AWS của stack không còn. Nếu DELETE_FAILED, xem Events để xử lý. Bucket template được tạo riêng nên không nằm trong root stack; sau khi không dùng cho Lab 2, có thể dọn **đúng bucket lab**:
+Kết quả thực hành: root stack và năm nested stack đều DELETE_COMPLETE. Bucket template được tạo riêng, nhóm đã xóa các template trong prefix lab1/ rồi xóa bucket bằng các lệnh:
 
 ```powershell
 aws s3 rm "s3://$cfBucket/lab1/" --recursive --region $cfRegion --profile $cfProfile

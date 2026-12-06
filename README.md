@@ -18,7 +18,7 @@ Repository của **nhóm 2, lớp NT548.R11**. Mỗi bài lab có thư mục ri�
 | [lab1/](lab1/README.md) | Hướng dẫn đầy đủ Lab 1 |
 | [lab1/terraform/](lab1/terraform/README.md) | Terraform và 10 test mô phỏng |
 | [lab1/cloudformation/](lab1/cloudformation/README.md) | Root template và năm nested template |
-| [lab1/tests/](lab1/tests/README.md) | Tiêu chí kiểm thử AWS |
+| [lab1/tests/](lab1/tests/README.md) | Kết quả kiểm thử AWS đã thực hiện |
 | [lab1/docs/](lab1/docs/README.md) | Trạng thái thực hiện và liên kết báo cáo |
 | [lab1/evidence/](lab1/evidence/) | Log Terraform và minh chứng CloudFormation |
 | [lab2/](lab2/README.md) | Phân công và nơi phát triển Lab 2 |

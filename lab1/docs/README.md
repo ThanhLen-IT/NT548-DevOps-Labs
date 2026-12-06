@@ -26,7 +26,7 @@ Nhóm 2, lớp NT548.R11. Người phụ trách Lab 1: **Khương Thành Lên �
 - Mã triển khai CloudFormation: 07ac935405816648bf326e0ada6a5a8c3aa7600e.
 - Commit bổ sung evidence: 976522591aaca25cbd213d7950399435a6c859ec.
 - Minh chứng: lab1/evidence/terraform-apply.log và lab1/evidence/cloudformation/ (27 ảnh gốc, README, manifest).
-- Lần CF đã chạy chưa bật transcript từ đầu; không có log stdout lịch sử đầy đủ. Quy trình README đã bổ sung Start-Transcript cho lần chạy sau.
+- Kết quả đối chiếu hạ tầng, SSH và NAT: [bảng kiểm thử chung](../tests/README.md) và [CloudFormation](../tests/cloudformation.md).
 - Báo cáo được cập nhật tại [Google Docs](https://docs.google.com/document/d/1XdE0m6RPle8vMaeXH4c5WvPpNpgMXmTibix51Dv8-PQ/edit).
 
 Hướng dẫn chạy lại đầy đủ: [Hướng dẫn Lab 1](../README.md), [Terraform](../terraform/README.md), [CloudFormation](../cloudformation/README.md). Hạ tầng đã xóa nên các IP/ID lịch sử chỉ dùng đối chiếu ảnh; lần triển khai mới phải lấy Outputs mới.

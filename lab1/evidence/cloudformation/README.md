@@ -20,10 +20,6 @@ Gói minh chứng gồm 27 ảnh gốc người thực hiện gửi trong cuộc
 - Root và năm nested stack DELETE_COMPLETE.
 - Đã xóa các template trong prefix lab1/ và bucket S3; ảnh 02_10b_bucket_deleted.png có thông báo remove_bucket thành công.
 
-## Về log
+## Nội dung minh chứng
 
-Đây là minh chứng ảnh, không phải bộ log stdout dạng văn bản của lần triển khai. Phiên terminal CloudFormation trước đó chưa được bật Start-Transcript nên không có file transcript lịch sử đầy đủ. Không tái triển khai hoặc tạo log giả để lấp chỗ thiếu.
-
-Có thể lưu thêm kết quả truy vấn trạng thái deleted stack bằng AWS CLI sau khi xóa; phải ghi rõ đây là truy vấn sau xóa, không phải log triển khai. Ở lần thực hành sau, bật Start-Transcript trước khi chạy các lệnh CloudFormation và Stop-Transcript khi kết thúc.
-
-manifest.json ghi tên ảnh gốc và SHA-256 để đối chiếu.
+Các ảnh lưu kết quả từ AWS Console và terminal của lần triển khai, kiểm thử và dọn tài nguyên. `manifest.json` ghi tên file ảnh gốc, kích thước và SHA-256 để đối chiếu.

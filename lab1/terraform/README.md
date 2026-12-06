@@ -154,7 +154,6 @@ Private key giữ trên Windows, không cần chép lên Public EC2.
 Sau khi trở lại PowerShell, chạy:
 
 ```powershell
-ssh -F "$labSshConfig" nt548-public "hostname; curl -4 -fsS --connect-timeout 10 --max-time 20 https://checkip.amazonaws.com"
 ssh -F "$labSshConfig" nt548-private "hostname; curl -4 -fsS --connect-timeout 10 --max-time 20 https://checkip.amazonaws.com"
 terraform output -raw nat_public_ip
 ```
@@ -174,7 +173,7 @@ Stop-Transcript
 
 Xem danh sách trước khi xác nhận. Việc destroy hạ tầng Terraform không xóa key pair có sẵn vì key pair chỉ được đọc bằng data source. Giữ file state để quản lý đúng các lần cập nhật, nhưng không commit state hoặc plan vào Git.
 
-## Phân công module
+## Cấu trúc module
 
 | Module | Nội dung |
 | --- | --- |

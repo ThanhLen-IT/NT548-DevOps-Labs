@@ -11,7 +11,7 @@ Lab 1 của nhóm 2, lớp **NT548.R11**. Toàn bộ mã và minh chứng của 
 | 3 | Cao Tài | 23521368 | Lab 2 Câu 2: CodeBuild, CodePipeline, cfn-lint, Taskcat |
 | 4 | Phan Văn Duy | 24520396 | Lab 2 Câu 3: ứng dụng, Docker, Jenkins, Kubernetes, SonarQube |
 
-Lab 1 đã triển khai, kiểm thử SSH/NAT và dọn cả hai bộ hạ tầng. Nội dung Lab 2 được phát triển riêng; không coi workflow kiểm tra tĩnh Lab 1 là pipeline triển khai hoàn chỉnh Lab 2.
+Lab 1 đã triển khai, kiểm thử SSH/NAT và dọn cả hai bộ hạ tầng. Mục 3–6 hướng dẫn chạy lại mã nguồn; mục 7 tổng hợp kết quả và minh chứng của lần thực hành đã hoàn tất.
 
 ## 2. Mô hình và mã nguồn
 
@@ -29,11 +29,11 @@ Lab 1 đã triển khai, kiểm thử SSH/NAT và dọn cả hai bộ hạ tần
 
 Mặc định: VPC `10.54.0.0/16`, public subnet `10.54.1.0/24`, private subnet `10.54.2.0/24`, hai EC2 Ubuntu 24.04 AMD64 loại `t3.micro`, NAT/EIP ở public subnet. Public route đi qua IGW; private route qua NAT. Public EC2 chỉ nhận SSH từ IPv4 `/32`; private EC2 chỉ nhận SSH từ Public SG. Private EC2 không có public IP; truy cập bằng ProxyJump. Root EBS mã hóa và IMDSv2 bắt buộc.
 
-**Default SG khác nhau:** Terraform quản lý default SG với ingress/egress trống. CloudFormation để AWS tự tạo default SG và giữ rule mặc định; cả hai EC2 CloudFormation dùng SG riêng. Xem rule thực tế khi viết báo cáo Câu 2.
+**Default SG khác nhau:** Terraform quản lý default SG với ingress/egress trống. CloudFormation để AWS tự tạo default SG và giữ rule mặc định; cả hai EC2 CloudFormation dùng SG riêng. Đây là cấu hình trong mã nguồn của hai bản triển khai.
 
 ## 3. Chuẩn bị trên Windows PowerShell
 
-Công cụ: Git, Terraform 1.17.3 (CI đã kiểm tra), AWS CLI v2 có `aws login` (từ 2.32.0), OpenSSH client. VS Code chỉ là trình chỉnh sửa, không thay thế các công cụ dòng lệnh.
+Môi trường đã dùng: Windows, Git, Terraform 1.17.3, AWS CLI 2.43.3 và OpenSSH client. Mã được chỉnh sửa và chạy lệnh từ terminal trong VS Code.
 
 ```powershell
 git --version
@@ -360,25 +360,25 @@ Stop-Transcript
 
 Lệnh rb không có --force, sẽ không xóa bucket còn object khác. Chụp dòng remove_bucket thành công. Key pair/PEM vẫn được giữ để tái sử dụng.
 
-## 7. Minh chứng và tiêu chí kiểm thử
+## 7. Kết quả kiểm thử và minh chứng
 
-| Nội dung | Điều kiện đạt |
+| Nội dung | Kết quả đã ghi nhận |
 | --- | --- |
-| VPC/subnet | Đúng CIDR, AZ; tách public/private |
-| IGW/route | Public mặc định qua IGW; private qua NAT; đúng subnet associations |
-| NAT | Available trong public subnet, có EIP |
-| SG | Public SSH từ IP /32, private SSH từ Public SG; default SG đúng thiết kế của từng công cụ |
-| EC2 | Running, status checks đạt; private không có public IP |
-| SSH public | Đăng nhập được và hostname/IP khớp AWS |
-| SSH private | Đăng nhập qua ProxyJump, hostname/IP đúng máy private |
-| Internet qua NAT | Curl private trả về IP trùng EIP của NAT |
-| Dọn | Terraform hết tài nguyên managed; CloudFormation DELETE_COMPLETE; bucket dọn riêng |
+| VPC/subnet | Đã đối chiếu CIDR, AZ và hai subnet public/private trên AWS |
+| IGW/route | Public route qua IGW, private route qua NAT; các liên kết subnet được đối chiếu trên AWS |
+| NAT | Available trong public subnet; EIP khớp IP do curl từ private EC2 trả về |
+| SG | Đã đối chiếu public SSH từ IP /32 và private SSH từ Public SG; ảnh Terraform có default SG trống |
+| EC2 | Hai máy Running và vượt qua 3/3 status checks; private EC2 không có public IP |
+| SSH public | Đăng nhập thành công; hostname/IP được đối chiếu với AWS |
+| SSH private | Đăng nhập thành công qua ProxyJump; hostname/IP đúng máy private |
+| Internet qua NAT | Terraform: 54.179.62.119; CloudFormation: 13.251.83.98; đều trùng NAT EIP của bản triển khai tương ứng |
+| Dọn | Terraform đã xóa 21 tài nguyên, state trống; root và năm nested stack CloudFormation DELETE_COMPLETE, bucket S3 đã xóa |
 
-Đường dẫn: `evidence/terraform-apply.log` và `evidence/cloudformation/screenshots/`. Gói CloudFormation có README, manifest SHA-256 và 27 ảnh gốc. Lần CF đã báo cáo có ảnh terminal nhưng không có transcript lịch sử đầy đủ vì lúc đó chưa bật Start-Transcript. Quy trình ở trên bổ sung transcript cho lần chạy sau; không tái tạo log giả.
+Minh chứng được lưu tại `evidence/terraform-apply.log` và `evidence/cloudformation/screenshots/`. CloudFormation có 27 ảnh gốc, README và manifest SHA-256. Kết quả triển khai, SSH/NAT và dọn tài nguyên được trình bày trong [bảng kiểm thử](tests/README.md) và [báo cáo](docs/README.md).
 
-Ảnh cần thấy lệnh/tên/ID và kết quả. Ảnh cấu hình không thay thế phép thử SSH/curl. Không dùng ảnh Terraform làm minh chứng CF; IP/ID của lần chạy mới sẽ khác ảnh cũ.
+Ảnh và địa chỉ IP của Terraform và CloudFormation được lưu, đối chiếu riêng cho từng bản triển khai.
 
-## 8. Lỗi thường gặp
+## 8. Các lỗi đã gặp và cách xử lý
 
 | Lỗi | Kiểm tra và xử lý |
 | --- | --- |
@@ -389,9 +389,6 @@ Lệnh rb không có --force, sẽ không xóa bucket còn object khác. Chụp 
 | `Connection timed out` | Đối chiếu IP nguồn hiện tại với SG /32; kiểm tra public IP, instance Running/status checks, route IGW; giữ đúng mạng khi thử |
 | `Permission denied (publickey)` | Đã tới SSH nhưng xác thực lỗi; kiểm tra user ubuntu và PEM đúng key pair |
 | `UNPROTECTED PRIVATE KEY FILE` | Sửa quyền PEM bằng icacls theo bước 4 |
-| S3 `AccessDenied` | Kiểm tra inline policy đúng account, tên bucket và prefix lab1/ |
-| CF `ROLLBACK_COMPLETE` | Đọc Events của root/nested stack tìm nguyên nhân; xử lý rồi xóa stack lỗi trước khi tạo lại |
-| CF `DELETE_FAILED` | Xem Events, xử lý tài nguyên phụ thuộc rồi xóa lại; chưa ghi hoàn tất |
 
 ## 9. Cộng tác và lưu mã
 

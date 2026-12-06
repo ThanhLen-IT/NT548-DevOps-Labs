@@ -20,7 +20,7 @@
 - Chạy `terraform fmt -check -recursive`, `terraform validate` và `terraform test` trong `lab1/terraform/` sau khi sửa Terraform.
 - Các test của giai đoạn VPC dùng mock provider. Test mới tạo tài nguyên thật phải được ghi rõ và tách khỏi bộ test offline.
 - Phân biệt kiểm tra tĩnh/mô phỏng với kết quả đã chạy trên AWS.
-- Khi chưa có tài nguyên hoặc ảnh/log thật, ghi chưa chạy; không tự tạo minh chứng PASS.
+- Tài liệu kết quả chỉ liệt kê những việc đã thực hiện và có ảnh/log xác nhận; bỏ các testcase dự kiến hoặc chưa thực hiện, không tự tạo minh chứng PASS.
 
 ## Cấu hình cục bộ
 - Giữ `.terraform.lock.hcl` trong Git; không commit state, plan, credentials hoặc khóa SSH.
