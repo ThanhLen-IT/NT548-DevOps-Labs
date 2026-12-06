@@ -2,9 +2,9 @@
 
 ## Kiểm thử cấu hình Terraform không dùng AWS
 
-Trong `terraform/`, chạy `terraform init`, `terraform validate` và `terraform test`.
+Trong `lab1/terraform/`, chạy `terraform init`, `terraform validate` và `terraform test`.
 
-Hai file trong `terraform/tests/` dùng mock AWS provider, chạy 10 test cho VPC/subnet/DNS/Default SG, route qua IGW/NAT, SSH theo nguồn, vị trí EC2, IMDSv2, EBS mã hóa và từ chối cấu hình sai.
+Hai file trong `lab1/terraform/tests/` dùng mock AWS provider, chạy 10 test cho VPC/subnet/DNS/Default SG, route qua IGW/NAT, SSH theo nguồn, vị trí EC2, IMDSv2, EBS mã hóa và từ chối cấu hình sai.
 
 ## Bộ kiểm thử AWS cần thực hiện sau triển khai
 

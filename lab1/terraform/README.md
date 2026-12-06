@@ -24,7 +24,7 @@ Khi phiên hết hạn, chạy `aws login --profile nt548` và chọn đúng IAM
 
 ## 1. Cấu hình IPv4 SSH
 
-Chạy trong thư mục `terraform/`. Giữ file `terraform.tfvars` đã có; nếu chưa có thì copy cấu hình mẫu:
+Từ gốc repo, vào `lab1/terraform/` bằng `Set-Location .\lab1\terraform`, rồi chạy các lệnh bên dưới trong thư mục này. Giữ file `terraform.tfvars` đã có; nếu chưa có thì copy cấu hình mẫu:
 
 ```powershell
 if (-not (Test-Path terraform.tfvars)) {
@@ -58,8 +58,8 @@ Mặc định: region `ap-southeast-1`, VPC `10.54.0.0/16`, public subnet `10.54
 Sau khi đăng nhập AWS, bật log trước khi chạy kiểm tra:
 
 ```powershell
-New-Item -ItemType Directory -Path "..\evidence\lab1" -Force | Out-Null
-Start-Transcript -Path "..\evidence\lab1\terraform-run.log" -Append
+New-Item -ItemType Directory -Path "..\evidence" -Force | Out-Null
+Start-Transcript -Path "..\evidence\terraform-run.log" -Append
 ```
 
 Chạy lần lượt, chỉ tiếp tục khi lệnh trước thành công:
@@ -102,10 +102,10 @@ Lệnh wait có thể không in nội dung khi thành công. Kiểm tra `$LASTEX
 
 ## 5. SSH từ Windows qua cùng một private key
 
-Chỉ rõ đường dẫn PEM thực tế trên máy; ví dụ cấu trúc thư mục người thực hiện hiện tại dùng file ở `..\..\AWS-Key\nt548-lab1-key.pem` khi đứng trong `terraform/`. Điều chỉnh đường dẫn nếu lưu ở vị trí khác.
+Chỉ rõ đường dẫn PEM thực tế trên máy; ví dụ cấu trúc thư mục người thực hiện hiện tại dùng file ở `D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\AWS-Key\nt548-lab1-key.pem` khi đứng trong `lab1/terraform/`. Điều chỉnh đường dẫn nếu lưu ở vị trí khác.
 
 ```powershell
-$labKeyPath = (Resolve-Path "..\..\AWS-Key\nt548-lab1-key.pem").Path
+$labKeyPath = (Resolve-Path "D:\Workspaces\Nt548-DevOps\Labs\NT548-DevOps-Labs\AWS-Key\nt548-lab1-key.pem").Path
 $labSshPrincipal = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
 icacls.exe $labKeyPath /inheritance:r
 icacls.exe $labKeyPath /grant:r "${labSshPrincipal}:R"
@@ -159,7 +159,7 @@ ssh -F "$labSshConfig" nt548-private "hostname; curl -4 -fsS --connect-timeout 1
 terraform output -raw nat_public_ip
 ```
 
-Địa chỉ public mà lệnh curl trên private trả về phải trùng `nat_public_ip`. Đây là minh chứng private đi ra Internet qua NAT. Ghi riêng bằng chứng tài nguyên, route, SG, SSH và kết quả NAT theo [bảng test](../tests/lab1/README.md).
+Địa chỉ public mà lệnh curl trên private trả về phải trùng `nat_public_ip`. Đây là minh chứng private đi ra Internet qua NAT. Ghi riêng bằng chứng tài nguyên, route, SG, SSH và kết quả NAT theo [bảng test](../tests/README.md).
 
 ## 7. Dọn tài nguyên
 

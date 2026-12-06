@@ -8,15 +8,16 @@
 - Người 4: Lab 2 Câu 3, ứng dụng/Docker/Jenkins/Kubernetes/SonarQube.
 
 ## Cấu trúc và phối hợp
-- `terraform/`: mã hạ tầng Terraform dùng chung cho hai lab.
-- `cloudformation/`: mã CloudFormation dùng chung cho hai lab.
-- `tests/lab1/`, `docs/lab1/`, `evidence/lab1/`: kiểm thử, tài liệu và minh chứng.
-- `terraform/tests/`: test Terraform với provider giả lập, không tạo tài nguyên AWS.
+- `lab1/terraform/`: mã hạ tầng Terraform của Lab 1; Lab 2 có thể tham chiếu từ pipeline.
+- `lab1/cloudformation/`: mã CloudFormation của Lab 1; Lab 2 có thể tham chiếu từ pipeline.
+- `lab1/tests/`, `lab1/docs/`, `lab1/evidence/`: kiểm thử, tài liệu và minh chứng Lab 1.
+- `lab2/`: mã và hướng dẫn riêng của Lab 2; workflow GitHub Actions phải nằm tại `.github/workflows/` ở gốc repo.
+- `lab1/terraform/tests/`: test Terraform với provider giả lập, không tạo tài nguyên AWS.
 - Giữ phong cách hiện có; phối hợp với Người 1 khi thay đổi mã hạ tầng.
-- Giữ trạng thái triển khai và công cụ cần chạy trong `docs/lab1/README.md`.
+- Giữ trạng thái triển khai và công cụ cần chạy trong `lab1/docs/README.md`.
 
 ## Kiểm tra
-- Chạy `terraform fmt -check -recursive`, `terraform validate` và `terraform test` trong `terraform/` sau khi sửa Terraform.
+- Chạy `terraform fmt -check -recursive`, `terraform validate` và `terraform test` trong `lab1/terraform/` sau khi sửa Terraform.
 - Các test của giai đoạn VPC dùng mock provider. Test mới tạo tài nguyên thật phải được ghi rõ và tách khỏi bộ test offline.
 - Phân biệt kiểm tra tĩnh/mô phỏng với kết quả đã chạy trên AWS.
 - Khi chưa có tài nguyên hoặc ảnh/log thật, ghi chưa chạy; không tự tạo minh chứng PASS.

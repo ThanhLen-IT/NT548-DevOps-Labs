@@ -2,10 +2,10 @@ name: Lab 1 CloudFormation checks
 on:
   push:
     branches: [feat/lab1-infrastructure, main]
-    paths: ['cloudformation/**', '.github/workflows/lab1-cloudformation-checks.yml']
+    paths: ['lab1/cloudformation/**', '.github/workflows/lab1-cloudformation-checks.yml']
   pull_request:
     branches: [main]
-    paths: ['cloudformation/**', '.github/workflows/lab1-cloudformation-checks.yml']
+    paths: ['lab1/cloudformation/**', '.github/workflows/lab1-cloudformation-checks.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,4 +21,4 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install cfn-lint==1.61.0
       # W3002 is expected: main.yaml references local nested templates for package.
-      - run: cfn-lint --ignore-checks W3002 --regions ap-southeast-1 --template cloudformation/main.yaml cloudformation/modules/*.yaml
+      - run: cfn-lint --ignore-checks W3002 --regions ap-southeast-1 --template lab1/cloudformation/main.yaml lab1/cloudformation/modules/*.yaml
