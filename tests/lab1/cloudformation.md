@@ -1,6 +1,6 @@
 # Kiểm thử AWS thật - Câu 2 CloudFormation
 
-Chỉ dùng tài nguyên có tên/tag nt548-lab1-cf và ID từ Outputs của root stack. Hiện tất cả test AWS bên dưới **chưa chạy**.
+Chỉ dùng tài nguyên có tên/tag nt548-lab1-cf và ID từ Outputs của root stack. Đã triển khai và kiểm thử AWS ngày 06/12/2026; SSH public/private và curl qua NAT thành công. Root stack, năm nested stack và bucket S3 đã được dọn. Bảng dưới mô tả tiêu chí đối chiếu cho lần chạy lại; phải lưu bằng chứng của lần chạy mới.
 
 | Kiểm thử | Kết quả mong đợi | Minh chứng cần lưu |
 | --- | --- | --- |

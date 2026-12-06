@@ -2,7 +2,7 @@
 
 Mã Terraform gồm 5 module: VPC, NAT Gateway, route tables, Security Groups và EC2. Hạ tầng có 1 VPC, 2 subnet trong cùng AZ, IGW, NAT/EIP, 2 route table, 2 EC2 Ubuntu Server 24.04 và Security Groups riêng.
 
-CloudFormation và báo cáo đầy đủ Lab 1 vẫn thực hiện tiếp. Các test mô phỏng chỉ kiểm tra mã, không thay thế minh chứng AWS thật.
+Lab 1 đã được triển khai và kiểm thử trên AWS: 10 test mô phỏng đạt, SSH public/private và Internet qua NAT thành công; 21 tài nguyên Terraform đã được xóa sau thực hành. Các lần chạy lại cần kiểm thử bằng ID/IP mới.
 
 ## Chuẩn bị
 
@@ -55,6 +55,13 @@ Mặc định: region `ap-southeast-1`, VPC `10.54.0.0/16`, public subnet `10.54
 
 ## 2. Kiểm tra trước khi triển khai
 
+Sau khi đăng nhập AWS, bật log trước khi chạy kiểm tra:
+
+```powershell
+New-Item -ItemType Directory -Path "..\evidence\lab1" -Force | Out-Null
+Start-Transcript -Path "..\evidence\lab1\terraform-run.log" -Append
+```
+
 Chạy lần lượt, chỉ tiếp tục khi lệnh trước thành công:
 
 ```powershell
@@ -73,8 +80,8 @@ terraform plan
 ## 3. Triển khai sau khi đã xem plan
 
 ```powershell
-terraform plan -out=lab1.tfplan
-terraform apply lab1.tfplan
+terraform plan "-out=lab1.tfplan"
+terraform apply "lab1.tfplan"
 terraform output
 ```
 
@@ -159,8 +166,10 @@ terraform output -raw nat_public_ip
 Dùng đúng thư mục state và cấu hình đã triển khai:
 
 ```powershell
-terraform plan -destroy
-terraform destroy
+terraform plan -destroy "-out=lab1-destroy.tfplan"
+terraform apply "lab1-destroy.tfplan"
+terraform state list
+Stop-Transcript
 ```
 
 Xem danh sách trước khi xác nhận. Việc destroy hạ tầng Terraform không xóa key pair có sẵn vì key pair chỉ được đọc bằng data source. Giữ file state để quản lý đúng các lần cập nhật, nhưng không commit state hoặc plan vào Git.
