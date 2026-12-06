@@ -54,11 +54,3 @@ terraform test
 CloudFormation chạy theo [hướng dẫn riêng](lab1/cloudformation/README.md); các lệnh đóng gói và triển khai được thực hiện từ thư mục `lab1/`.
 
 Lab 1 đã triển khai và kiểm thử SSH/NAT trên AWS, sau đó đã dọn cả hai bộ hạ tầng. IP/ID trong minh chứng là kết quả lịch sử; lần chạy mới phải lấy Outputs mới. CI chỉ kiểm tra cấu hình/mô phỏng và cfn-lint, không tạo hạ tầng AWS.
-
-## Nếu đã dùng cấu trúc cũ
-
-Mã trước đây ở `terraform/` và `cloudformation/` đã chuyển vào `lab1/`. Tài liệu, bộ test và minh chứng tương ứng nằm trong `lab1/docs/`, `lab1/tests/` và `lab1/evidence/`.
-
-Các file cục bộ không được Git quản lý như `terraform.tfvars`, state, plan và cache có thể vẫn nằm trong thư mục cũ sau khi pull. Giữ bản cũ, sao chép cấu hình cần dùng sang `lab1/terraform/` rồi chạy lại `terraform init`. Nếu còn hạ tầng đang được quản lý, phải xác định đúng state trước khi chạy Terraform; không xóa state để thay cho destroy.
-
-Không commit PEM, credentials, state, plan hoặc cấu hình bí mật. Giữ private key ngoài repo.
