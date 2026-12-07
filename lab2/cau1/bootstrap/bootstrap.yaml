@@ -12,6 +12,14 @@ Parameters:
     Type: String
     Default: NT548-DevOps-Labs
     Description: Ten repository GitHub.
+  GitHubOwnerId:
+    Type: String
+    Default: "205812332"
+    Description: ID so cua chu repo (claim sub moi cua GitHub co dang repo:Org@OwnerId/Repo@RepoId).
+  GitHubRepoId:
+    Type: String
+    Default: "1484742040"
+    Description: ID so cua repository (xem trong claim sub o buoc DEBUG neu doi repo/fork).
   GitHubBranch:
     Type: String
     Default: main
@@ -108,6 +116,8 @@ Resources:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
               StringLike:
                 token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubOrg}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:pull_request
+                  - !Sub repo:${GitHubOrg}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:ref:refs/heads/${GitHubBranch}
                   - !Sub repo:${GitHubOrg}/${GitHubRepo}:pull_request
                   - !Sub repo:${GitHubOrg}/${GitHubRepo}:ref:refs/heads/${GitHubBranch}
       ManagedPolicyArns:
@@ -147,7 +157,9 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubOrg}/${GitHubRepo}:ref:refs/heads/${GitHubBranch}
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubOrg}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:ref:refs/heads/${GitHubBranch}
+                  - !Sub repo:${GitHubOrg}/${GitHubRepo}:ref:refs/heads/${GitHubBranch}
       Policies:
         - PolicyName: TerraformLab1Resources
           PolicyDocument:
