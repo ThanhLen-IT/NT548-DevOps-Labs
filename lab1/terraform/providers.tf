@@ -8,6 +8,7 @@ provider "aws" {
       Course    = "NT548"
       Lab       = "Lab1"
       ManagedBy = "Terraform"
+      Owner     = "nt548-nhom2"
     }
   }
 }
