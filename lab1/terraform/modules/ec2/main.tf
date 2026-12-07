@@ -1,4 +1,5 @@
 resource "aws_instance" "public" {
+  # checkov:skip=CKV_AWS_88:Public EC2 la bastion, bat buoc co public IP; SSH chi mo cho IPv4 /32
   ami                         = var.ami_id
   instance_type               = var.instance_type
   key_name                    = var.key_name

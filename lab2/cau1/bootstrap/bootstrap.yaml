@@ -1,0 +1,205 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  NT548 Lab 2 Cau 1 - bootstrap cho GitHub Actions + Terraform: S3 bucket luu remote state,
+  GitHub OIDC provider va hai IAM role (plan chi doc; apply/destroy chi tin cay nhanh chinh).
+
+Parameters:
+  GitHubOrg:
+    Type: String
+    Default: ThanhLen-IT
+    Description: Chu so huu repository GitHub (user hoac organization).
+  GitHubRepo:
+    Type: String
+    Default: NT548-DevOps-Labs
+    Description: Ten repository GitHub.
+  GitHubOwnerId:
+    Type: String
+    Default: "205812332"
+    Description: ID so cua chu repo (claim sub moi cua GitHub co dang repo:Org@OwnerId/Repo@RepoId).
+  GitHubRepoId:
+    Type: String
+    Default: "1484742040"
+    Description: ID so cua repository (xem trong claim sub o buoc DEBUG neu doi repo/fork).
+  GitHubBranch:
+    Type: String
+    Default: main
+    Description: Nhanh duoc phep chay plan, apply va destroy (khong dung GitHub Environment).
+  CreateOidcProvider:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Dat false neu account da co OIDC provider token.actions.githubusercontent.com.
+  StateBucketName:
+    Type: String
+    Default: ""
+    Description: Ten bucket state. De trong de tu dat nt548-n2-tfstate-<account>-<region>.
+
+Conditions:
+  CreateOidc: !Equals [!Ref CreateOidcProvider, "true"]
+  UseGeneratedBucketName: !Equals [!Ref StateBucketName, ""]
+
+Resources:
+  StateBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !If
+        - UseGeneratedBucketName
+        - !Sub nt548-n2-tfstate-${AWS::AccountId}-${AWS::Region}
+        - !Ref StateBucketName
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      Tags:
+        - Key: Course
+          Value: NT548
+        - Key: Lab
+          Value: Lab2-Cau1
+
+  StateBucketTlsOnly:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref StateBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt StateBucket.Arn
+              - !Sub ${StateBucket.Arn}/*
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateOidc
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+
+  # Role cho job "plan": quyen doc + ghi state/lock. Tin cay cho pull_request va nhanh chinh.
+  PlanRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: nt548-lab2-cau1-plan
+      Description: GitHub Actions - terraform plan (read-only tren tai nguyen AWS)
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - CreateOidc
+                - !Ref GitHubOidcProvider
+                - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              StringLike:
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubOrg}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:pull_request
+                  - !Sub repo:${GitHubOrg}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:ref:refs/heads/${GitHubBranch}
+                  - !Sub repo:${GitHubOrg}/${GitHubRepo}:pull_request
+                  - !Sub repo:${GitHubOrg}/${GitHubRepo}:ref:refs/heads/${GitHubBranch}
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/ReadOnlyAccess
+      Policies:
+        - PolicyName: TerraformStateAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt StateBucket.Arn
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource: !Sub ${StateBucket.Arn}/lab2/cau1/*
+
+  # Role cho job "apply"/"destroy": chi tin cay workflow chay tren nhanh chinh (khong co PR).
+  ApplyRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: nt548-lab2-cau1-apply
+      Description: GitHub Actions - terraform apply/destroy (chi tu nhanh chinh)
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - CreateOidc
+                - !Ref GitHubOidcProvider
+                - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubOrg}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:ref:refs/heads/${GitHubBranch}
+                  - !Sub repo:${GitHubOrg}/${GitHubRepo}:ref:refs/heads/${GitHubBranch}
+      Policies:
+        - PolicyName: TerraformLab1Resources
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Ec2AndVpcInThisRegionOnly
+                Effect: Allow
+                Action: ec2:*
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    aws:RequestedRegion: !Ref AWS::Region
+              - Sid: ReadUbuntuAmiParameter
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}::parameter/aws/service/canonical/*
+        - PolicyName: TerraformStateAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt StateBucket.Arn
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource: !Sub ${StateBucket.Arn}/lab2/cau1/*
+
+Outputs:
+  StateBucketName:
+    Description: Gan vao GitHub variable TF_STATE_BUCKET
+    Value: !Ref StateBucket
+  PlanRoleArn:
+    Description: Gan vao GitHub variable AWS_PLAN_ROLE_ARN
+    Value: !GetAtt PlanRole.Arn
+  ApplyRoleArn:
+    Description: Gan vao GitHub variable AWS_APPLY_ROLE_ARN
+    Value: !GetAtt ApplyRole.Arn
+  AwsRegion:
+    Description: Gan vao GitHub variable AWS_REGION
+    Value: !Ref AWS::Region
