@@ -266,8 +266,9 @@ jobs:
             echo "### Terraform outputs"
             echo
             echo '```'
-            terraform output -no-color \
-              vpc_id public_instance_ip private_instance_ip nat_public_ip nat_gateway_id
+            for o in vpc_id public_instance_ip private_instance_ip nat_public_ip nat_gateway_id; do
+              echo "$o = $(terraform output -raw "$o")"
+            done
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
