@@ -1,0 +1,4 @@
+# pack-refs with: peeled fully-peeled sorted 
+e9fdfd960a3d82dc5983f1a28bfb2a16e53127e5 refs/remotes/origin/feat/lab1-infrastructure
+9abfe07c1c12eb2fd57dcbd9649e70342ed0e846 refs/remotes/origin/main
+e14aae041af345739cc1eb2fc9e0ab3b0c470027 refs/remotes/origin/refactor/lab-folders

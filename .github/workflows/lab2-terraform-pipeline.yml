@@ -1,0 +1,326 @@
+name: Lab 2 Terraform pipeline
+
+# Lab 2 - Câu 1: tự động hóa Terraform (lab1/terraform) bằng GitHub Actions + Checkov.
+#   Pull request -> main : validate + Checkov + plan (không apply)
+#   Push vào main        : validate + Checkov + plan + apply (không dùng GitHub Environment;
+#                          role apply chỉ tin cậy nhánh main)
+#   Chạy tay (dispatch)  : plan | apply | destroy
+# Hướng dẫn cấu hình: lab2/cau1/README.md
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - lab1/terraform/**
+      - lab2/cau1/checkov/**
+      - .github/workflows/lab2-terraform-pipeline.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - lab1/terraform/**
+      - lab2/cau1/checkov/**
+      - .github/workflows/lab2-terraform-pipeline.yml
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Hành động Terraform"
+        type: choice
+        options: [plan, apply, destroy]
+        default: plan
+      confirm_destroy:
+        description: 'Chỉ khi action = destroy: gõ đúng chữ "destroy" để xác nhận'
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TF_VERSION: "1.17.3"
+  CHECKOV_VERSION: "3.4.14"
+  TF_IN_AUTOMATION: "true"
+  TF_WORKDIR: lab1/terraform
+  TF_STATE_KEY: lab2/cau1/terraform.tfstate
+
+jobs:
+  validate:
+    name: Terraform fmt / validate / test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: lab1/terraform
+    env:
+      AWS_EC2_METADATA_DISABLED: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Check formatting
+        run: terraform fmt -check -recursive -diff
+      - name: Initialize without remote backend
+        run: terraform init -backend=false -input=false -lockfile=readonly -no-color
+      - name: Validate
+        run: terraform validate -no-color
+      - name: Run offline tests (mock provider)
+        run: terraform test -no-color
+
+  checkov:
+    name: Checkov security scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Checkov
+        run: python -m pip install --no-cache-dir "checkov==${CHECKOV_VERSION}"
+      - name: Run Checkov
+        # Exit code khác 0 khi có check thất bại -> job fail -> job plan/apply không chạy.
+        run: |
+          mkdir -p checkov-results
+          checkov --config-file lab2/cau1/checkov/.checkov.yaml \
+            --output cli --output junitxml \
+            --output-file-path console,checkov-results/results_junitxml.xml
+      - name: Add Checkov summary
+        if: always()
+        run: |
+          {
+            echo "### Checkov"
+            echo
+            echo "Phiên bản: \`${CHECKOV_VERSION}\` - cấu hình: \`lab2/cau1/checkov/.checkov.yaml\`"
+            if [ -f checkov-results/results_junitxml.xml ]; then
+              python - <<'PY'
+          import xml.etree.ElementTree as ET
+          r = ET.parse("checkov-results/results_junitxml.xml").getroot()
+          suites = [r] if r.tag == "testsuite" else list(r)
+          t = sum(int(s.get("tests", 0)) for s in suites)
+          f = sum(int(s.get("failures", 0)) for s in suites)
+          e = sum(int(s.get("errors", 0)) for s in suites)
+          k = sum(int(s.get("skipped", 0)) for s in suites)
+          print(f"\n| Tổng | Thất bại | Lỗi | Bỏ qua (có lý do) |\n| --- | --- | --- | --- |\n| {t} | {f} | {e} | {k} |")
+          PY
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Checkov report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: checkov-report
+          path: checkov-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  plan:
+    name: Terraform plan
+    needs: [validate, checkov]
+    if: github.event_name != 'workflow_dispatch' || inputs.action != 'destroy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # bắt buộc để xin OIDC token
+    defaults:
+      run:
+        working-directory: lab1/terraform
+    env:
+      # Biến đầu vào Terraform (không đặt ở validate vì test mock dùng giá trị mặc định).
+      # Không có credentials tĩnh: xác thực AWS bằng OIDC.
+      TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+      TF_VAR_aws_profile: "" # CI không dùng profile cục bộ nt548-terraform
+      TF_VAR_project_name: nt548-lab2-tf
+      TF_VAR_allowed_ssh_cidr: ${{ vars.ALLOWED_SSH_CIDR }}
+      TF_VAR_key_name: ${{ vars.KEY_NAME }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Configure AWS credentials (OIDC, plan role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gha-plan-${{ github.run_id }}
+      - name: Show AWS identity
+        run: aws sts get-caller-identity --query Arn --output text
+      - name: Configure S3 remote state
+        # backend.tf chỉ tồn tại trong runner; mã Lab 1 vẫn chạy local như cũ.
+        run: |
+          printf 'terraform {\n  backend "s3" {}\n}\n' > backend_ci.tf
+      - name: Terraform init (S3 backend, native locking)
+        run: |
+          terraform init -input=false -lockfile=readonly -no-color \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=${TF_STATE_KEY}" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+      - name: Terraform plan
+        # -detailed-exitcode: 0 = không thay đổi, 1 = lỗi, 2 = có thay đổi
+        run: |
+          set +e
+          terraform plan -input=false -no-color -out=tfplan -detailed-exitcode
+          code=$?
+          [ "$code" -ne 1 ]
+      - name: Render plan
+        run: |
+          terraform show -no-color tfplan > plan.txt
+          {
+            echo "### Terraform plan"
+            echo
+            echo '```'
+            tail -n 40 plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload plan
+        uses: actions/upload-artifact@v7
+        with:
+          name: tfplan
+          path: |
+            lab1/terraform/tfplan
+            lab1/terraform/plan.txt
+          retention-days: 7
+
+  apply:
+    name: Terraform apply
+    needs: [plan]
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.action == 'apply' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: lab1/terraform
+    env:
+      # Biến đầu vào Terraform (không đặt ở validate vì test mock dùng giá trị mặc định).
+      # Không có credentials tĩnh: xác thực AWS bằng OIDC.
+      TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+      TF_VAR_aws_profile: "" # CI không dùng profile cục bộ nt548-terraform
+      TF_VAR_project_name: nt548-lab2-tf
+      TF_VAR_allowed_ssh_cidr: ${{ vars.ALLOWED_SSH_CIDR }}
+      TF_VAR_key_name: ${{ vars.KEY_NAME }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Configure AWS credentials (OIDC, apply role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gha-apply-${{ github.run_id }}
+      - name: Show AWS identity
+        run: aws sts get-caller-identity --query Arn --output text
+      - name: Download plan
+        uses: actions/download-artifact@v8
+        with:
+          name: tfplan
+          path: lab1/terraform
+      - name: Configure S3 remote state
+        run: |
+          printf 'terraform {\n  backend "s3" {}\n}\n' > backend_ci.tf
+      - name: Terraform init (S3 backend, native locking)
+        run: |
+          terraform init -input=false -lockfile=readonly -no-color \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=${TF_STATE_KEY}" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+      - name: Terraform apply (đúng plan đã duyệt)
+        run: terraform apply -input=false -no-color tfplan
+      - name: Export outputs
+        run: |
+          {
+            echo "### Terraform outputs"
+            echo
+            echo '```'
+            terraform output -no-color \
+              vpc_id public_instance_ip private_instance_ip nat_public_ip nat_gateway_id
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  destroy:
+    name: Terraform destroy
+    needs: [validate]
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.action == 'destroy' &&
+      inputs.confirm_destroy == 'destroy' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: lab1/terraform
+    env:
+      # Biến đầu vào Terraform (không đặt ở validate vì test mock dùng giá trị mặc định).
+      # Không có credentials tĩnh: xác thực AWS bằng OIDC.
+      TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+      TF_VAR_aws_profile: "" # CI không dùng profile cục bộ nt548-terraform
+      TF_VAR_project_name: nt548-lab2-tf
+      TF_VAR_allowed_ssh_cidr: ${{ vars.ALLOWED_SSH_CIDR }}
+      TF_VAR_key_name: ${{ vars.KEY_NAME }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Configure AWS credentials (OIDC, apply role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gha-destroy-${{ github.run_id }}
+      - name: Show AWS identity
+        run: aws sts get-caller-identity --query Arn --output text
+      - name: Configure S3 remote state
+        run: |
+          printf 'terraform {\n  backend "s3" {}\n}\n' > backend_ci.tf
+      - name: Terraform init (S3 backend, native locking)
+        run: |
+          terraform init -input=false -lockfile=readonly -no-color \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=${TF_STATE_KEY}" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+      - name: Terraform destroy
+        run: terraform destroy -input=false -no-color -auto-approve

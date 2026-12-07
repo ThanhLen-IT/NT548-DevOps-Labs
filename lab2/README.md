@@ -1,6 +1,6 @@
 # Lab 2 – Tự động hóa quy trình DevOps
 
-Thư mục dành cho mã và tài liệu Lab 2 của nhóm 2, lớp NT548.R11. Nội dung Lab 2 chưa được triển khai trong lần bàn giao Lab 1.
+Thư mục dành cho mã và tài liệu Lab 2 của nhóm 2, lớp NT548.R11. Câu 1 (GitHub Actions + Checkov) đã có mã và hướng dẫn tại [cau1/](cau1/README.md); chưa ghi kết quả chạy trên AWS khi chưa có minh chứng thật. Câu 2 và Câu 3 do Người 3, Người 4 bổ sung.
 
 ## Phân công
 
@@ -9,6 +9,12 @@ Thư mục dành cho mã và tài liệu Lab 2 của nhóm 2, lớp NT548.R11. N
 | 2 | Trần Anh Duy | Câu 1: GitHub Actions, Checkov; tổng hợp báo cáo Lab 2 |
 | 3 | Cao Tài | Câu 2: CodeBuild, CodePipeline, cfn-lint, Taskcat |
 | 4 | Phan Văn Duy | Câu 3: ứng dụng, Docker, Jenkins, Kubernetes, SonarQube |
+
+## Các phần đã có
+
+| Câu | Thư mục | Trạng thái |
+| --- | --- | --- |
+| 1 | [cau1/](cau1/README.md), `.github/workflows/lab2-terraform-pipeline.yml` | Mã và cấu hình đã kiểm tra tĩnh; chờ chạy thật và minh chứng |
 
 ## Nhận mã Lab 1
 

@@ -29,6 +29,7 @@ resource "aws_security_group" "private" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "private_ssh" {
+  # checkov:skip=CKV_AWS_24:Bao dong gia - nguon la Public SG (referenced_security_group_id), khong co CIDR 0.0.0.0/0
   security_group_id            = aws_security_group.private.id
   description                  = "SSH from public EC2 security group"
   referenced_security_group_id = aws_security_group.public.id

@@ -1,0 +1,45 @@
+# Cấu hình Checkov cho Lab 2 - Câu 1 (nhóm 2, NT548.R11).
+# Chạy từ GỐC repository:
+#   checkov --config-file lab2/cau1/checkov/.checkov.yaml
+#
+# Quy tắc: mỗi ngoại lệ nằm ở đây kèm lý do; không dùng soft-fail và không bỏ
+# qua cả nhóm check. Kiểm tra mới phát sinh sẽ vẫn làm pipeline thất bại.
+# Phiên bản Checkov được ghim trong workflow (3.4.14); khi nâng phiên bản phải
+# chạy lại và xem xét các check mới.
+
+framework:
+  - terraform
+directory:
+  - lab1/terraform
+compact: true
+download-external-modules: false
+soft-fail: false
+
+skip-check:
+  # Các check liên quan bảo mật mạng (CKV_AWS_24 SSH mở ra Internet, CKV_AWS_88
+  # EC2 có public IP, CKV_AWS_130 subnet gán public IP) KHÔNG bị bỏ qua toàn cục.
+  # Ngoại lệ của chúng được đặt inline bằng "# checkov:skip=ID:lý do" ngay trên
+  # đúng resource trong lab1/terraform/modules/ (chỉ comment, không đổi hành vi),
+  # nên tài nguyên mới vi phạm vẫn bị Checkov chặn.
+
+  # --- Báo động giả (false positive) ---------------------------------------
+  # Hai Security Group được gắn vào EC2 thông qua biến/output giữa các module
+  # (vpc_security_group_ids = [var.*_security_group_id]); Checkov không theo dõi
+  # được tham chiếu qua ranh giới module nên báo "không gắn vào tài nguyên nào".
+  - CKV2_AWS_5
+
+  # --- Ngoài phạm vi bài lab / tránh phát sinh chi phí ---------------------
+  # t3.micro (mặc định của lab) đã bật EBS-optimized sẵn theo họ instance.
+  - CKV_AWS_135
+  # Detailed monitoring (1 phút) tính phí theo instance; monitoring cơ bản
+  # 5 phút đủ cho môi trường thực hành ngắn hạn.
+  - CKV_AWS_126
+  # VPC Flow Logs cần thêm CloudWatch Log Group, IAM role (và KMS nếu theo
+  # CKV_AWS_158) và phát sinh phí lưu log; lab không yêu cầu. Đề xuất cải tiến.
+  - CKV2_AWS_11
+  # Hai EC2 không gọi AWS API nên không gắn IAM role (nguyên tắc đặc quyền
+  # tối thiểu); truy cập quản trị qua SSH key.
+  - CKV2_AWS_41
+  # Data source aws_availability_zones chỉ dùng phần tử names[0] cho một AZ
+  # duy nhất; việc AWS thêm AZ mới không làm thay đổi số lượng tài nguyên.
+  - CKV_AWS_394

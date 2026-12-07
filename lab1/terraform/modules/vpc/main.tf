@@ -13,6 +13,7 @@ resource "aws_internet_gateway" "this" {
 }
 
 resource "aws_subnet" "public" {
+  # checkov:skip=CKV_AWS_130:Public subnet can gan public IP khi khoi tao cho Public EC2 (theo thiet ke Lab 1)
   vpc_id                  = aws_vpc.this.id
   cidr_block              = cidrsubnet(var.vpc_cidr, 8, 1)
   availability_zone       = var.availability_zone
