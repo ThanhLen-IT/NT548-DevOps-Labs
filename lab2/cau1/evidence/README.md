@@ -1,35 +1,37 @@
 # Minh chứng Lab 2 – Câu 1
 
-Lưu ảnh/log thật vào thư mục này. Tên file khớp số hình trong báo cáo Word (`BaoCao_Lab2_NT548_Cau1.docx`). Không chụp/hiển thị Access Key hay token; che Account ID khi cần. Không tạo hoặc chỉnh ảnh để thể hiện kết quả chưa xảy ra.
+Ảnh dùng trong báo cáo `BaoCao_Lab2_NT548_Cau1.docx`, đánh số theo hình của báo cáo. Ảnh chụp từ các lần chạy thật ngày 07/12/2026 (vùng ap-southeast-2).
 
-Pipeline không dùng GitHub Environment (không có bước duyệt tay), nên không có ảnh Environment hay ảnh chờ phê duyệt.
+| Hình | Nội dung | File |
+| --- | --- | --- |
+| Hình 1.1 | Sơ đồ pipeline | `hinh_1_01_pipeline_diagram.png` |
+| Hình 1.2 | Stack bootstrap CREATE_COMPLETE và Outputs | `hinh_1_02_bootstrap_stack.png` |
+| Hình 1.3 | S3 bucket lưu remote state | `hinh_1_03_s3_state_bucket.png` |
+| Hình 1.4 | Trust relationships của role apply và plan | `hinh_1_04_iam_roles_trust_a.png`, `hinh_1_04_iam_roles_trust_b.png` |
+| Hình 1.5 | Biến GitHub Actions | `hinh_1_05_github_variables.png` |
+| Hình 1.6 | Checkov lần đầu: 44 đạt, 13 thất bại | `hinh_1_06_checkov_first_scan.png` |
+| Hình 1.7 | Checkov sau xử lý: 0 thất bại, 3 bỏ qua | `hinh_1_07_checkov_after_config.png` |
+| Hình 1.8 | Pull request: validate, checkov, plan xanh; apply bỏ qua | `hinh_1_08_pr_checks_green.png` |
+| Hình 1.9 | Plan: 21 to add | `hinh_1_09_plan_summary.png` |
+| Hình 1.10 | Apply complete: 21 added và outputs | `hinh_1_10_apply_success_a.png`, `hinh_1_10_apply_success_b.png` |
+| Hình 1.11 | Role plan và role apply trong log | `hinh_1_11_identity_roles_a.png`, `hinh_1_11_identity_roles_b.png` |
+| Hình 1.12 | VPC, EC2, NAT Gateway trên Console | `hinh_1_12_aws_console_a.png`, `hinh_1_12_aws_console_b.png`, `hinh_1_12_aws_console_c.png` |
+| Hình 1.13 | terraform.tfstate trên S3; git ls-files không có state | `hinh_1_13_s3_state_a.png`, `hinh_1_13_s3_state_b.png` |
+| Hình 1.14 | Checkov thất bại với rule SSH 0.0.0.0/0 | `hinh_1_14_fail_checkov.png` |
+| Hình 1.15 | Diff thêm tag Owner và plan 0 add, 17 change, 0 destroy | `hinh_1_15_change_tag_a.png`, `hinh_1_15_change_tag_b.png` |
+| Hình 1.16 | Apply: 0 added, 17 changed, 0 destroyed | `hinh_1_16_change_apply.png` |
+| Hình 1.17 | Plan: No changes | `hinh_1_17_no_changes.png` |
+| Hình 1.18 | Destroy complete: 21 destroyed | `hinh_1_18_destroy.png` |
 
-Ngoài ảnh, lưu: log từng run (Actions → *Download log archive*), artifact `checkov-report`, artifact `tfplan` (có `plan.txt`), và ghi **URL các run** vào `runs.md` kèm commit SHA, sự kiện kích hoạt, kết quả quan sát.
+## Số liệu chính từ các lần chạy
 
-| Hình | File | Nội dung | Cần chụp |
-| --- | --- | --- | --- |
-| Hình 1.2 | `c1_01_bootstrap_stack.png` | Stack bootstrap CREATE_COMPLETE và Outputs | CloudFormation → stack nt548-lab2-cau1-bootstrap: tab Events/Resources có CREATE_COMPLETE và tab Outputs (che Account ID nếu cần). |
-| Hình 1.3 | `c1_02_s3_state_bucket.png` | S3 bucket lưu remote state | Bucket → Properties: Versioning Enabled, Default encryption; tab Permissions: Block all public access = On. |
-| Hình 1.4 | `c1_03_iam_roles_trust.png` | IAM role plan/apply và trust policy OIDC | IAM → Roles → nt548-lab2-cau1-apply → Trust relationships (thấy sub repo:...:environment:aws-lab). Chụp thêm role plan nếu muốn. |
-| Hình 1.5 | `c1_04_github_variables.png` | GitHub Actions Variables | Repo → Settings → Secrets and variables → Actions → Variables: thấy đủ 6 biến (che Account ID trong ARN). |
-| Hình 1.6 | `c1_05_checkov_first_scan.png` | Checkov quét lần đầu chưa cấu hình: 13 check thất bại | Terminal: cd lab1\terraform; checkov -d . --framework terraform --compact --quiet (hoặc từ gốc repo: checkov -d lab1/terraform --framework terraform --quiet). Thấy dòng Passed checks: 44, Failed checks: 13. |
-| Hình 1.7 | `c1_06_checkov_after_config.png` | Checkov sau khi xử lý: 0 thất bại | Log job Checkov trong Actions hoặc terminal chạy lệnh có --config-file: Failed checks: 0, Skipped checks: 3; kèm bảng Summary. |
-| Hình 1.8 | `c1_07_pr_checks_green.png` | Pull request: validate, checkov, plan thành công; apply bị bỏ qua (T1) | Trang run (Actions) hoặc PR → phần Checks, thấy đồ thị job: 3 job xanh, apply Skipped. |
-| Hình 1.9 | `c1_08_plan_summary.png` | Kết quả terraform plan trong Job Summary | Run → Summary hoặc log bước Terraform plan: dòng Plan: N to add, 0 to change, 0 to destroy. |
-| Hình 1.10 | `c1_09_apply_success.png` | Apply thành công và outputs | Log bước Terraform apply: Apply complete! Resources: N added; Summary có Terraform outputs. |
-| Hình 1.11 | `c1_10_identity_roles.png` | Role AWS được dùng: plan role và apply role | Log bước Show AWS identity ở job plan (…/nt548-lab2-cau1-plan/…) và job apply (…/nt548-lab2-cau1-apply/…). |
-| Hình 1.12 | `c1_11_aws_console_resources.png` | Hạ tầng trên AWS Console | VPC nt548-lab2-tf-vpc, hai EC2, NAT Gateway (có thể ghép 2–3 ảnh). |
-| Hình 1.13 | `c1_12_s3_state_object.png` | State trên S3 | S3 → bucket → lab2/cau1/terraform.tfstate (ảnh thứ hai: terminal git ls-files không có tfstate). |
-| Hình 1.14 | `c1_13_fail_fmt.png` | Lỗi định dạng làm job validate thất bại, plan không chạy (T2) | Đồ thị job + log bước Check formatting đỏ. |
-| Hình 1.15 | `c1_14_fail_validate.png` | Lỗi terraform validate (T3) | Log bước Validate đỏ, plan Skipped. |
-| Hình 1.16 | `c1_15_fail_checkov.png` | Checkov chặn rule SSH 0.0.0.0/0 (T4) | Log job Checkov: FAILED CKV_AWS_24 cho resource bad_ssh; plan/apply Skipped. |
-| Hình 1.17 | `c1_16_change_plan.png` | Plan sau khi sửa mã: thay đổi tại chỗ (T6) | Diff commit (thêm tag) và Summary plan: N to change, 0 to destroy. |
-| Hình 1.18 | `c1_17_change_apply.png` | Apply cập nhật hạ tầng (T6) | Log: Apply complete! Resources: 0 added, N changed, 0 destroyed; run được kích hoạt bởi push. |
-| Hình 1.19 | `c1_18_no_changes.png` | Chạy lại không có thay đổi (T7) | Plan: No changes. Your infrastructure matches the configuration. |
-| Hình 1.20 | `c1_19_destroy.png` | Destroy qua workflow và Console đã sạch (T9) | Log Destroy complete! Resources: N destroyed và ảnh Console không còn VPC/NAT/EC2. |
+| Kịch bản | Kết quả quan sát |
+| --- | --- |
+| Pull request #3 (nhánh `feat/lab2-cau1-ci`) | validate 27 s, Checkov 39 s, plan 29 s thành công; apply bỏ qua; `Plan: 21 to add, 0 to change, 0 to destroy` |
+| Merge vào `main` | `Apply complete! Resources: 21 added, 0 changed, 0 destroyed`; NAT Gateway tạo trong 1 phút 27 giây |
+| Nhánh thử `test/t4-checkov` (không merge) | Job Checkov thất bại sau 34 s; plan, apply, destroy bị bỏ qua |
+| Thêm tag `Owner` vào `default_tags` | Plan `0 to add, 17 to change, 0 to destroy`; apply `0 added, 17 changed, 0 destroyed` |
+| Chạy lại không đổi | `No changes. Your infrastructure matches the configuration.` |
+| Workflow destroy | `Destroy complete! Resources: 21 destroyed` (NAT Gateway xóa trong 1 phút 1 giây) |
 
-## Mẫu `runs.md`
-
-| Kịch bản | URL run | Commit | Sự kiện | Kết quả quan sát |
-| --- | --- | --- | --- | --- |
-| T1 | | | pull_request | |
+Kịch bản lỗi định dạng và lỗi `validate` (T2, T3) không được thực hiện; chỉ thực hiện kịch bản Checkov chặn rule SSH mở ra Internet (T4).

@@ -2,7 +2,7 @@
 
 Người phụ trách: **Trần Anh Duy – 24520397** (nhóm 2, lớp NT548.R11). Pipeline dùng lại mã Terraform của Lab 1 trong `lab1/terraform/`, không sao chép sang chỗ khác.
 
-> **Trạng thái:** mã và cấu hình đã được kiểm tra tĩnh (xem mục 9). Chưa ghi kết quả triển khai AWS nào ở đây; chỉ ghi vào báo cáo sau khi có lần chạy và ảnh/log thật (`evidence/`).
+> **Trạng thái:** đã chạy thật trên AWS (vùng Sydney) và GitHub Actions ngày 07/12/2026; kết quả và ảnh minh chứng ở `evidence/` và mục 9.
 
 ## 1. Luồng pipeline
 
@@ -102,7 +102,7 @@ Checkov đạt khi báo `Failed checks: 0`. Cảnh báo không truy cập đư�
 
 ## 7. Kịch bản kiểm thử
 
-Làm lần lượt trên nhánh riêng rồi mở pull request vào `main`. Chụp ảnh/log theo `evidence/README.md`. Chỉ ghi **PASS** khi kết quả thật khớp.
+Làm lần lượt trên nhánh riêng rồi mở pull request vào `main`. Ảnh minh chứng nằm ở `evidence/README.md`.
 
 | # | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
@@ -149,17 +149,31 @@ Lần quét đầu không cấu hình (Checkov 3.4.14, quét `lab1/terraform`): 
 
 Đã kiểm chứng: thêm rule SSH `0.0.0.0/0` (T4) khiến Checkov thất bại với `CKV_AWS_24` và exit code 1. Các mục cấu hình có thể được Người 1 sửa thật trong Terraform (ví dụ bật `monitoring`, Flow Logs) rồi bỏ khỏi danh sách ngoại lệ.
 
-## 9. Đã kiểm tra tĩnh / chưa chạy trên AWS
+## 9. Kết quả chạy thực tế
 
-Đã chạy: Checkov 3.4.14 trên `lab1/terraform` (kết quả như mục 8, kèm thử âm tính), `actionlint` trên workflow (không lỗi), `cfn-lint` trên `bootstrap.yaml` (không lỗi), chạy thử script tóm tắt Checkov trong workflow.
+| Kịch bản | Kết quả quan sát |
+| --- | --- |
+| T1 – pull request hợp lệ | validate, Checkov, plan thành công; apply bỏ qua; `Plan: 21 to add, 0 to change, 0 to destroy` |
+| T4 – rule SSH `0.0.0.0/0` (nhánh thử, không merge) | Job Checkov thất bại; plan, apply, destroy bị bỏ qua |
+| T5 – merge vào `main` | `Apply complete! Resources: 21 added, 0 changed, 0 destroyed`; outputs khớp AWS Console |
+| T6 – thêm tag `Owner` | Plan `0 to add, 17 to change, 0 to destroy`; apply `17 changed` |
+| T7 – chạy lại không đổi | `No changes` |
+| T8 – state | `lab2/cau1/terraform.tfstate` trên S3; `git ls-files` không có file state |
+| T9 – destroy | `Destroy complete! Resources: 21 destroyed` |
 
-**Chưa chạy:** `terraform fmt/validate/test/plan/apply`, bootstrap trên AWS và workflow trên GitHub. Cần xác nhận khi chạy thật: (1) `TF_VAR_aws_profile=""` được provider chấp nhận khi không có profile; (2) role tin cậy OIDC `sub` khớp tên repo và nhánh `main`; (3) quyền `ec2:*` trong region đủ cho 21 tài nguyên. Mọi sai khác phải ghi đúng như quan sát được.
+T2 (sai định dạng) và T3 (sai tham chiếu) không được thực hiện. Đã quét tĩnh thêm: `actionlint` trên workflow và `cfn-lint` trên `bootstrap.yaml`.
+
+Điều đã gặp khi chạy thật và cách xử lý:
+- Repo riêng tư trên gói miễn phí trả 404 ở Settings → Environments, nên pipeline không dùng GitHub Environment; role apply chỉ tin cậy nhánh `main`.
+- Lỗi `Not authorized to perform sts:AssumeRoleWithWebIdentity`: claim `sub` của GitHub có dạng `repo:ThanhLen-IT@<ownerId>/NT548-DevOps-Labs@<repoId>:...`; `bootstrap.yaml` có thêm tham số `GitHubOwnerId` và `GitHubRepoId` và chấp nhận cả dạng cũ.
+- Bước xuất outputs gọi `terraform output` với nhiều tên; đã đổi thành vòng lặp `terraform output -raw`.
+- Tài khoản AWS của nhóm bị giới hạn vùng Sydney (`ap-southeast-2`).
 
 ## 10. Lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 | --- | --- |
-| `Could not assume role with OIDC` | Sai `AWS_*_ROLE_ARN`; thiếu `id-token: write`; tên repo/nhánh trong stack bootstrap khác thực tế; workflow không chạy trên nhánh `main` (role apply chỉ tin cậy `main`) |
+| `Could not assume role with OIDC` / `Not authorized to perform sts:AssumeRoleWithWebIdentity` | Claim `sub` của GitHub có thể kèm ID số (`repo:Org@<ownerId>/Repo@<repoId>:...`). Thêm bước tạm in claim (decode JWT) để xem `sub` thật rồi đặt `GitHubOwnerId`/`GitHubRepoId` trong stack bootstrap cho khớp. Hoặc: sai `AWS_*_ROLE_ARN`; thiếu `id-token: write`; tên repo/nhánh trong stack bootstrap khác thực tế; workflow không chạy trên nhánh `main` (role apply chỉ tin cậy `main`) |
 | `failed to get shared config profile, nt548-terraform` | Biến `TF_VAR_aws_profile` chưa được đặt thành rỗng trong job |
 | `Error acquiring the state lock` | Có run khác đang chạy; chờ xong. Chỉ `force-unlock` khi chắc chắn không còn tiến trình |
 | `AccessDenied` ở S3 hoặc EC2 | Role thiếu quyền hoặc khác region; xem policy trong `bootstrap.yaml` |
