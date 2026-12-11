@@ -1,0 +1,15 @@
+project:
+  name: nt548-lab2-cfn-test
+  package_lambda: false
+  regions:
+    - us-east-1
+  s3_bucket: nt548-nhom2-lab2-cfn-905418485578-us-east-1
+tests:
+  vpc-ec2-test:
+    template: packaged-template.yaml
+    parameters:
+      ProjectName: nt548-lab2-test
+      VpcCidr: 10.55.0.0/16
+      AllowedSshCidr: 203.0.113.10/32
+      KeyName: nt548-lab1-key
+      InstanceType: t3.micro

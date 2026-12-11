@@ -1,0 +1,15 @@
+{
+    "Parameters": {
+        "ProjectName": "nt548-lab2-cfn",
+        "VpcCidr": "10.56.0.0/16",
+        "AllowedSshCidr": "203.0.113.10/32",
+        "KeyName": "nt548-lab1-key",
+        "InstanceType": "t3.micro"
+    },
+    "Tags": {
+        "Course": "NT548",
+        "Lab": "Lab2",
+        "ManagedBy": "CodePipeline",
+        "Environment": "Production"
+    }
+}
