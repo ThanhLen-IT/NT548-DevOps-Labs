@@ -53,7 +53,7 @@ jobs:
             --output-template-file packaged-template.yaml
 
       - name: Run Taskcat functional test
-        run: taskcat test run -i lab2/cau2/taskcat/.taskcat.yml --no-color
+        run: taskcat test run -i lab2/cau2/taskcat/.taskcat.yml
 
       - name: Upload Taskcat report
         if: always()
