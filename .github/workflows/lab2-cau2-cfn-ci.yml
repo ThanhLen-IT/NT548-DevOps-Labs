@@ -42,8 +42,7 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Run cfn-lint static analysis
-        run: cfn-lint -i W3002 lab1/cloudformation/main.yaml lab1/cloudformation/modules/*.yaml
-
+        run: cfn-lint lab1/cloudformation/main.yaml lab1/cloudformation/modules/*.yaml -i W3002
       - name: Package CloudFormation nested templates
         run: |
           aws cloudformation package \
