@@ -9,7 +9,7 @@
     "Tags": {
         "Course": "NT548",
         "Lab": "Lab2",
-        "ManagedBy": "CodePipeline",
+        "ManagedBy": "GitHubActions",
         "Environment": "Production"
     }
 }
