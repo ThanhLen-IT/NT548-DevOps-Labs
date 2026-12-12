@@ -1,0 +1,28 @@
+version: 0.2
+
+env:
+  variables:
+    ARTIFACT_BUCKET: "nt548-nhom2-lab2-cfn-905418485578-us-east-1"
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.11
+    commands:
+      - pip install --upgrade pip
+      - pip install cfn-lint taskcat "setuptools<81"
+
+  pre_build:
+    commands:
+      - cfn-lint -i W3002 lab1/cloudformation/main.yaml lab1/cloudformation/modules/*.yaml
+
+  build:
+    commands:
+      - aws cloudformation package --template-file lab1/cloudformation/main.yaml --s3-bucket "$ARTIFACT_BUCKET" --s3-prefix "nested-templates" --output-template-file packaged-template.yaml
+      - taskcat test run -i lab2/cau2/taskcat/.taskcat.yml --no-color
+
+artifacts:
+  files:
+    - packaged-template.yaml
+    - lab2/cau2/ci/stack-config.json
+  discard-paths: no
