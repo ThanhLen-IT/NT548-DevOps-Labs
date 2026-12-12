@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts:
+        - grafana.lab3.local
+      secretName: grafana-tls
+  rules:
+    - host: grafana.lab3.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lab3-grafana
+                port:
+                  number: 80

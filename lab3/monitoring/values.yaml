@@ -1,0 +1,51 @@
+fullnameOverride: lab3-monitoring
+
+prometheusOperator:
+  enabled: true
+
+prometheus:
+  enabled: true
+  prometheusSpec:
+    externalUrl: https://prometheus.lab3.local:8443
+    retention: 2d
+    serviceMonitorSelector:
+      matchLabels:
+        release: monitoring
+    serviceMonitorNamespaceSelector: {}
+    ruleSelector:
+      matchLabels:
+        release: monitoring
+    ruleNamespaceSelector: {}
+
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    externalUrl: https://alertmanager.lab3.local:8443
+
+grafana:
+  enabled: true
+  fullnameOverride: lab3-grafana
+  defaultDashboardsEnabled: false
+  admin:
+    existingSecret: lab3-grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  grafana.ini:
+    server:
+      root_url: https://grafana.lab3.local:8443
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: monitoring
+      resource: configmap
+    datasources:
+      uid: prometheus
+
+nodeExporter:
+  enabled: true
+kubeStateMetrics:
+  enabled: true
+kubeProxy:
+  enabled: false
