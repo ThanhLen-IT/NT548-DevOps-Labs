@@ -1,0 +1,25 @@
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: lab3-selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lab3-root-ca
+  namespace: cert-manager
+spec:
+  secretName: lab3-root-ca
+  isCA: true
+  commonName: NT548 Lab 3 Root CA
+  duration: 8760h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Never
+  issuerRef:
+    name: lab3-selfsigned
+    kind: ClusterIssuer
+    group: cert-manager.io
