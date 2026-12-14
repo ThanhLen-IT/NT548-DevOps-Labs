@@ -22,7 +22,7 @@ Người phụ trách: **Phan Văn Duy – 24520396** (Người 4, nhóm 2, lớ
 | --- | --- | --- | --- |
 | Ngôn ngữ/runtime | Node.js 24 LTS + Express | Máy đã có Node 24; test bằng `node:test` có sẵn (ít phụ thuộc, ít lỗ hổng khi quét image); coverage xuất `lcov` cho SonarQube | Python FastAPI + pytest |
 | Số dịch vụ | 2: `product-service`, `order-service` (order gọi product qua HTTP) | Đủ chứng minh giao tiếp dịch vụ, giữ khối lượng nhỏ | Thêm dịch vụ thứ ba nếu còn thời gian |
-| Môi trường CI/CD | **1 EC2 riêng** (Ubuntu 24.04, `t3.xlarge` 4 vCPU/16 GB, EBS gp3 40 GB, vùng Sydney `ap-southeast-2`): Jenkins + SonarQube chạy bằng Docker Compose, Kubernetes bằng **k3s** 1 node | Đủ RAM cho cả ba; có IP công khai nên nhận được webhook GitHub; tách khỏi hạ tầng Lab 1 của Người 1 | Chạy cục bộ Docker Desktop + kind (miễn phí nhưng không nhận webhook) |
+| Môi trường CI/CD | **1 EC2 riêng** (Ubuntu 24.04, `t3.large` 2 vCPU/8 GB, EBS gp3 40 GB, vùng `us-east-1`, tài khoản AWS Academy Learner Lab): Jenkins + SonarQube chạy bằng Docker Compose, Kubernetes bằng **k3s** 1 node | Đủ RAM cho cả ba; có IP công khai nên nhận được webhook GitHub; tách khỏi hạ tầng Lab 1 của Người 1 | Chạy cục bộ Docker Desktop + kind (miễn phí nhưng không nhận webhook) |
 | Tạo EC2 | Template CloudFormation `ci/ec2/ci-server.yaml` (EC2, Security Group, Elastic IP, user data cài Docker + k3s) | Tạo/xóa lặp lại được, không cần cài thêm công cụ (deploy được từ Console) | Tạo tay trên Console |
 | Phát triển ứng dụng | Trên máy cá nhân (Node 24 + Docker Desktop) | Không tốn phí EC2 khi viết mã và test | – |
 | Registry | **Docker Hub** (repo public) | Miễn phí; k3s kéo image public không cần `imagePullSecret` | ECR (token hết hạn sau 12 giờ, k3s phải làm mới); GHCR (cần quyền trên repo `ThanhLen-IT`) |
@@ -39,7 +39,7 @@ Quy ước: namespace ứng dụng `demo-app`; port của Service đặt tên `h
 GitHub (nhánh main, thư mục lab2/cau3/)
         │  webhook (hoặc Poll SCM)
         ▼
-┌──────────────── EC2 t3.xlarge (Elastic IP) ────────────────┐
+┌──────────────── EC2 t3.large (Elastic IP) ─────────────────┐
 Jenkins (container, có docker CLI, kubectl, Node.js)
   1. Checkout
   2. Install + Unit/Integration test (node:test, coverage lcov)
@@ -106,8 +106,8 @@ Chưa có deadline chính thức; số ngày là ước lượng.
 ### Giai đoạn 0 – Chuẩn bị (0,5 ngày)
 
 - [x] Bật Docker Desktop trên máy cá nhân để build/chạy thử ứng dụng (đã có: Docker 29.9, kubectl 1.36, Node 24, Git, gh).
-- [ ] Cài AWS CLI (máy chưa có) hoặc dùng AWS Console; xác định đúng **account, region `ap-southeast-2`, profile** sẽ dùng và báo nhóm (EC2 tốn phí, khoảng 0,2 USD/giờ cho `t3.xlarge` – kiểm tra lại bảng giá AWS).
-- [ ] Key pair EC2 ở Sydney (dùng `nt548-lab1-key` hoặc tạo key riêng); không commit file `.pem`.
+- [ ] Cài AWS CLI (máy chưa có) hoặc dùng AWS Console; xác định đúng **account, region `us-east-1`, profile** sẽ dùng và báo nhóm (EC2 tốn phí, khoảng 0,1 USD/giờ cho `t3.large` – kiểm tra lại bảng giá AWS).
+- [ ] Key pair `vockey` của Learner Lab; không commit file `.pem`.
 - [ ] Tạo tài khoản/Access Token Docker Hub và 2 repo public `product-service`, `order-service`.
 - [ ] Tạo repo private trên GitHub cá nhân để chạy Jenkins và webhook; mã hoàn chỉnh đưa về repo nhóm bằng Pull Request.
 
@@ -193,7 +193,7 @@ Chỉ ghi vào tài liệu kết quả những kịch bản đã chạy thật v
 | Rủi ro | Cách xử lý |
 | --- | --- |
 | Chi phí EC2 chạy liên tục | Stop instance khi không làm (Elastic IP giữ nguyên địa chỉ webhook); xóa stack ngay khi đã đủ minh chứng |
-| Thiếu RAM/đĩa | `t3.xlarge` 16 GB, EBS 40 GB; pipeline xóa image cục bộ của build sau khi push |
+| Thiếu RAM/đĩa | `t3.large` 8 GB thêm 4 GB swap, giới hạn bộ nhớ Jenkins 1 GB, EBS 40 GB; pipeline xóa image cục bộ của build sau khi push |
 | Phiên bản công cụ đổi hành vi | Cố định SonarQube 26.12 và Trivy 0.77.0; SonarQube bản mới chặn webhook nội bộ nên Jenkins có IP cố định để khai báo cho phép |
 | SonarQube không khởi động (`vm.max_map_count`) | Đặt sysctl trong user data |
 | Jenkins container không truy cập được k3s | kubeconfig trỏ IP private của EC2, k3s có `--tls-san` IP đó |

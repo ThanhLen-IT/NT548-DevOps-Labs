@@ -19,6 +19,8 @@ services:
     environment:
       # kubeconfig do user data tạo, đã đổi 127.0.0.1 thành IP private của EC2
       KUBECONFIG: /opt/kube/config
+      # Giới hạn bộ nhớ của Jenkins để đủ chỗ cho SonarQube và k3s trên máy 8 GB
+      JAVA_OPTS: "-Xmx1g"
     volumes:
       - /opt/ci/jenkins_home:/var/jenkins_home
       - /opt/ci/kube/config:/opt/kube/config:ro

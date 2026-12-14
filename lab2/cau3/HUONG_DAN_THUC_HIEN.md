@@ -1,8 +1,8 @@
 # Hướng dẫn thực hiện Lab 2 Câu 3 từng bước
 
-Làm lần lượt từ Bước 1. Mỗi bước ghi rõ làm ở đâu, kết quả phải thấy và ảnh cần chụp. Ước tính 3–4 giờ, trong đó EC2 chạy khoảng 2–3 giờ (khoảng 0,2 USD/giờ, kiểm tra lại bảng giá AWS).
+Làm lần lượt từ Bước 1. Mỗi bước ghi rõ làm ở đâu, kết quả phải thấy và ảnh cần chụp. Ước tính 3–4 giờ, trong đó EC2 chạy khoảng 2–3 giờ (`t3.large` khoảng 0,1 USD/giờ, trừ vào ngân sách Learner Lab).
 
-Ký hiệu cần thay: `<PublicIP>` là IP của EC2, `<dockerhub-user>` là username Docker Hub, `<github-user>` là username GitHub của bạn.
+Ký hiệu cần thay: `<PublicIP>` là IP của EC2, `<dockerhub-user>` là username Docker Hub. Repo GitHub đã điền sẵn tài khoản `duy1504`.
 
 **Quy tắc chụp ảnh:** lưu vào `lab2/cau3/evidence/` đúng tên file ghi ở từng bước. Một hình cần nhiều ảnh thì thêm `_a`, `_b`, ví dụ `hinh_3_05_jenkins_config_a.png`. Không để lộ token, mật khẩu, Access Key.
 
@@ -64,8 +64,8 @@ Phần *Changes to be committed* chỉ được có `lab2/cau3/...`, `lab2/READM
 ```bash
 git commit -m "feat(lab2): add microservices CI/CD with Jenkins, k3s and SonarQube (cau 3)"
 git fetch origin
-git merge origin/main
-git remote add canhan https://github.com/<github-user>/NT548-DevOps-Labs.git
+git merge --no-edit origin/main
+git remote add canhan https://github.com/duy1504/NT548-DevOps-Labs.git
 git push -u canhan lab2-cau3
 ```
 
@@ -73,12 +73,21 @@ Mở repo **của bạn** trên GitHub, phải thấy nhánh `lab2-cau3` và th�
 
 Từ giờ `origin` là repo nhóm, `canhan` là repo của bạn. Nhờ `-u`, lệnh `git push` ở các bước sau tự đẩy lên repo của bạn. Chỉ đẩy nhánh `lab2-cau3`, không đẩy `main`, để không kích hoạt workflow của Câu 1.
 
-### Bước 5. AWS: vùng và key pair
+### Bước 5. Mở Learner Lab và lấy key
 
-1. Đăng nhập AWS Console, góc phải trên chọn **Asia Pacific (Sydney) ap-southeast-2**. Mọi bước sau đều ở vùng này.
-2. *EC2* → *Key Pairs* → *Create key pair*: tên `nt548-lab2-cau3-key`, loại RSA, định dạng `.pem`. Lưu vào `C:\Users\ZenBook\.ssh\`, không để trong thư mục repo.
-3. *VPC* → *Your VPCs*: phải có một VPC với *Default VPC* = **Yes**. Chưa có thì *Actions* → *Create default VPC*.
-4. Mở <https://checkip.amazonaws.com>, ghi lại IP của bạn.
+Hướng dẫn này dùng **AWS Academy Learner Lab**. Mục *AWS Details* và *Readme* trong lab là nơi ghi giới hạn chính xác của lớp bạn; nếu khác với dưới đây thì theo Readme.
+
+1. Vào AWS Academy → khóa học → *Modules* → *Learner Lab* → **Start Lab**. Chờ chấm tròn cạnh chữ *AWS* chuyển xanh, rồi bấm chữ **AWS** để mở Console.
+2. Góc phải trên Console chọn **US East (N. Virginia) us-east-1**. Mọi bước sau đều ở vùng này.
+3. Trong trang lab: *AWS Details* → *SSH key* → **Download PEM**. File thường tên `labsuser.pem`, ứng với key pair `vockey` có sẵn. Chuyển file vào `C:\Users\ZenBook\.ssh\`, không để trong thư mục repo.
+4. *VPC* → *Your VPCs*: phải có một VPC với *Default VPC* = **Yes**.
+5. Mở <https://checkip.amazonaws.com>, ghi lại IP của bạn.
+
+Lưu ý khi dùng Learner Lab:
+
+- **Hết giờ phiên thì EC2 bị dừng**, không mất dữ liệu. Bấm *Start Lab* lại là máy chạy tiếp, IP giữ nguyên nhờ Elastic IP; chờ khoảng 3–5 phút cho Jenkins và SonarQube lên. Xem đồng hồ phiên trước khi chạy pipeline, gần hết thì bấm *Start Lab* để gia hạn.
+- **Không để vượt ngân sách.** Vượt thì tài khoản bị khóa và mất hết tài nguyên. Số tiền hiển thị có thể trễ vài giờ.
+- Không bấm **Reset**: nút này xóa toàn bộ tài nguyên trong lab.
 
 ---
 
@@ -87,27 +96,27 @@ Từ giờ `origin` là repo nhóm, `canhan` là repo của bạn. Nhờ `-u`, l
 ### Bước 6. Tạo EC2
 
 1. *CloudFormation* → *Create stack* → *With new resources* → *Upload a template file* → chọn `lab2/cau3/ci/ec2/ci-server.yaml`.
-2. Tên stack `nt548-lab2-cau3-ci`. `AllowedCidr` = `<IP của bạn>/32`; `KeyName` = `nt548-lab2-cau3-key`; còn lại giữ mặc định.
+2. Tên stack `nt548-lab2-cau3-ci`. `AllowedCidr` = `<IP của bạn>/32`; `KeyName` = `vockey`; còn lại giữ mặc định (`InstanceType` = `t3.large`). Không chọn máy lớn hơn, Learner Lab không cho phép.
 3. *Next* đến hết → *Submit*. Chờ `CREATE_COMPLETE` (vài phút).
 4. Tab *Outputs*: chép `PublicIP` và các URL.
 
 📷 `hinh_3_04_ec2_k3s_a.png`: stack `CREATE_COMPLETE` và tab *Outputs*.
 
-Nếu `CREATE_FAILED`, xem cột *Status reason* ở tab *Events*. Lỗi về giới hạn vCPU hoặc loại máy không được phép là do hạn mức tài khoản, cần xin tăng hoặc dùng tài khoản khác.
+Nếu `CREATE_FAILED`, xem cột *Status reason* ở tab *Events*. Nếu có chữ *not authorized* hoặc *explicit deny* thì đó là giới hạn của Learner Lab: kiểm tra lại vùng `us-east-1` và `t3.large`, sau đó xóa stack rồi tạo lại.
 
 ### Bước 7. Vào EC2 và kiểm tra
 
 ```bash
-ssh -i /c/Users/ZenBook/.ssh/nt548-lab2-cau3-key.pem ubuntu@<PublicIP>
+ssh -i /c/Users/ZenBook/.ssh/labsuser.pem ubuntu@<PublicIP>
 ```
 
 Gõ `yes` ở lần đầu. Nếu báo *UNPROTECTED PRIVATE KEY FILE*, mở PowerShell trên máy bạn rồi thử lại:
 
 ```powershell
-icacls "$HOME\.ssh\nt548-lab2-cau3-key.pem" /inheritance:r /grant:r "$($env:USERNAME):(R)"
+icacls "$HOME\.ssh\labsuser.pem" /inheritance:r /grant:r "$($env:USERNAME):(R)"
 ```
 
-Trên EC2, đợi 3–5 phút sau khi tạo rồi chạy:
+Trên EC2, đợi 5–8 phút sau khi tạo rồi chạy:
 
 ```bash
 ls /opt/ci/READY        # có file này là cài xong; chưa có thì chờ thêm
@@ -122,7 +131,7 @@ docker ps               # nếu "permission denied": gõ exit rồi SSH lại
 Trên EC2. Khi clone, nhập username GitHub; ở ô password dán **token GitHub** (màn hình không hiện ký tự là bình thường):
 
 ```bash
-git clone -b lab2-cau3 https://github.com/<github-user>/NT548-DevOps-Labs.git
+git clone -b lab2-cau3 https://github.com/duy1504/NT548-DevOps-Labs.git
 cd NT548-DevOps-Labs/lab2/cau3/ci
 cp .env.example .env
 sed -i "s/^DOCKER_GID=.*/DOCKER_GID=$(getent group docker | cut -d: -f3)/" .env
@@ -173,11 +182,11 @@ Mở `http://<PublicIP>:8080`, dán mật khẩu → *Select plugins to install*
 
 📷 `hinh_3_05_jenkins_config_b.png`: phần SonarQube servers.
 
-**10.3. Tools.** *Manage Jenkins* → *Tools* → *SonarQube Scanner installations* → *Add*: Name `SonarScanner`, tích *Install automatically* → *Save*.
+**10.3. Tools.** *Manage Jenkins* → *Tools* → *SonarQube Scanner installations* → *Add*: Name `SonarScanner`, **bỏ tích** *Install automatically*, điền *SONAR_RUNNER_HOME* = `/opt/sonar-scanner` → *Save*. Công cụ đã cài sẵn trong image Jenkins; không dùng cài tự động vì ngày 14/12/2026 danh mục tải của Jenkins bị thiếu chữ ký nên Jenkins từ chối (`Invalid tool ID`).
 
 **10.4. Job.** *New Item* → tên `nt548-lab2-cau3` → *Pipeline* → *OK*. Kéo xuống mục *Pipeline*:
 - *Definition*: *Pipeline script from SCM*; *SCM*: *Git*.
-- *Repository URL*: `https://github.com/<github-user>/NT548-DevOps-Labs.git`; *Credentials*: `github-creds`.
+- *Repository URL*: `https://github.com/duy1504/NT548-DevOps-Labs.git`; *Credentials*: `github-creds`.
 - *Branch Specifier*: `*/lab2-cau3`.
 - *Script Path*: `lab2/cau3/Jenkinsfile` → *Save*.
 
@@ -195,7 +204,7 @@ Mở `http://<PublicIP>:8080`, dán mật khẩu → *Select plugins to install*
 
 ### Bước 12. Chạy pipeline lần đầu
 
-Vào job → *Build Now*. Lần đầu khoảng 5–10 phút. Cả 9 stage phải xanh.
+Vào job → *Build Now*. Lần đầu có thể mất 10–20 phút vì máy chỉ có 2 vCPU. Cả 9 stage phải xanh.
 
 | Ảnh | Chụp ở đâu |
 | --- | --- |
@@ -276,10 +285,10 @@ git push
 **Đếm lại ảnh `hinh_3_02` đến `hinh_3_13` và 3 file log trước khi xóa**, vì xóa xong là mất hết dữ liệu Jenkins và SonarQube.
 
 1. *CloudFormation* → stack `nt548-lab2-cau3-ci` → *Delete*. Chờ xóa xong.
-2. *EC2* (Sydney): không còn instance đang chạy, *Elastic IPs* trống, *Volumes* không còn ổ của bài.
+2. *EC2* (us-east-1): không còn instance đang chạy, *Elastic IPs* trống, *Volumes* không còn ổ của bài.
 3. GitHub của bạn: xóa webhook và token. Docker Hub: thu hồi token, **giữ** hai repo để thầy xem image.
 
-Chưa làm xong trong ngày: EC2 → *Stop instance*. Hôm sau *Start* lại, IP không đổi. Nếu IP mạng nhà bạn đổi thì *Update* stack với `AllowedCidr` mới. Khi dừng vẫn tốn phí ổ đĩa và Elastic IP.
+Chưa làm xong trong ngày: bấm *End Lab*, EC2 tự dừng. Hôm sau *Start Lab*, nếu máy chưa chạy thì vào EC2 → *Start instance*; IP không đổi. Nếu IP mạng nhà bạn đổi thì *Update* stack với `AllowedCidr` mới. Khi dừng vẫn tốn phí ổ đĩa và Elastic IP.
 
 ---
 
@@ -304,7 +313,7 @@ git add lab2/cau3 lab2/README.md
 git status                           # kiểm tra không có file bí mật
 git commit -m "docs(lab2-cau3): add evidence and results"
 git fetch origin
-git merge origin/main                # lấy phần mới của nhóm
+git merge --no-edit origin/main                # lấy phần mới của nhóm
 git push                             # repo của bạn
 git push origin lab2-cau3            # repo nhóm
 ```

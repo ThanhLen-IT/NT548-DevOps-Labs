@@ -23,9 +23,9 @@ Parameters:
 
   InstanceType:
     Type: String
-    Default: t3.xlarge
+    Default: t3.large
     AllowedValues: [t3.large, t3.xlarge, t3.2xlarge]
-    Description: t3.xlarge = 4 vCPU / 16 GB RAM, du cho Jenkins + SonarQube + k3s
+    Description: t3.large = 2 vCPU / 8 GB RAM (muc lon nhat cua AWS Academy Learner Lab). Tai khoan thuong nen chon t3.xlarge de chay nhanh hon
 
   VolumeSize:
     Type: Number
@@ -95,6 +95,13 @@ Resources:
           apt-get update
           apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
           usermod -aG docker ubuntu
+
+          # Swap 4 GB: du phong cho may 8 GB khi Jenkins, SonarQube va k3s cung chay
+          fallocate -l 4G /swapfile
+          chmod 600 /swapfile
+          mkswap /swapfile
+          swapon /swapfile
+          echo '/swapfile none swap sw 0 0' >> /etc/fstab
 
           # SonarQube (Elasticsearch) can vm.max_map_count >= 262144
           echo 'vm.max_map_count=262144' > /etc/sysctl.d/99-sonarqube.conf

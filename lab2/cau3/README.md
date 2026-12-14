@@ -15,7 +15,7 @@ Hai microservice Node.js 24 (Express):
 
 `/health` trả về `version` – chính là tag image – để kiểm tra bản nào đang chạy.
 
-Pipeline Jenkins ([Jenkinsfile](Jenkinsfile)) chạy trên một EC2 (Ubuntu 24.04, `t3.xlarge`, vùng Sydney):
+Pipeline Jenkins ([Jenkinsfile](Jenkinsfile)) chạy trên một EC2 (Ubuntu 24.04, `t3.large`, vùng `us-east-1`):
 
 ```
 GitHub push ──webhook──► Jenkins (container)
@@ -51,14 +51,14 @@ lab2/cau3/
 | Thứ cần có | Ghi chú |
 | --- | --- |
 | Node.js 24, Docker Desktop, Git Bash | Chạy thử trên máy cá nhân |
-| Tài khoản AWS, quyền tạo EC2/Security Group/Elastic IP/CloudFormation | Xác định đúng **account, region `ap-southeast-2`** trước khi tạo stack |
-| Key pair EC2 ở Sydney | Không commit file `.pem` |
+| Tài khoản AWS, quyền tạo EC2/Security Group/Elastic IP/CloudFormation | Xác định đúng **account và region**. Với AWS Academy Learner Lab: chỉ dùng `us-east-1` hoặc `us-west-2`, máy tối đa cỡ *large* trước khi tạo stack |
+| Key pair EC2 ở cùng region (Learner Lab: `vockey` ở `us-east-1`) | Không commit file `.pem` |
 | Tài khoản Docker Hub + Access Token (quyền Read & Write) | Hai repo **public** `product-service`, `order-service` để k3s kéo image không cần đăng nhập |
 | Repo GitHub chứa mã, do bạn làm chủ (`<github-user>/NT548-DevOps-Labs`) | Có quyền Admin để tạo webhook. Dùng repo nhóm cũng được nếu có quyền Admin |
 | GitHub Personal Access Token chỉ đọc (*Fine-grained*, *Contents: Read-only*) | Repo private: EC2 và Jenkins cần token để lấy mã. Nếu repo thuộc tài khoản cá nhân khác thì phải dùng token *classic* quyền `repo` |
 | Quyền Admin repo GitHub (để tạo webhook) | Không có thì dùng Poll SCM (mục 6.4) |
 
-Chi phí: EC2 `t3.xlarge` khoảng 0,2 USD/giờ, Elastic IP và EBS tính phí cả khi instance dừng. Kiểm tra lại bảng giá AWS và xóa stack khi xong (mục 10).
+Chi phí: EC2 `t3.large` khoảng 0,1 USD/giờ, Elastic IP và EBS tính phí cả khi instance dừng. Kiểm tra lại bảng giá AWS và xóa stack khi xong (mục 10).
 
 ## 4. Chạy trên máy cá nhân
 
@@ -89,24 +89,24 @@ Kết quả mong đợi của smoke test: các dòng `PASS`, mã thoát 0. Đơn
 
 1. Lấy IP công khai của bạn (ví dụ `curl https://checkip.amazonaws.com`).
 2. Kiểm tra các dải IPv4 trong `hooks` tại <https://api.github.com/meta> có khớp giá trị mặc định của `GitHubHookCidrs` không (12/12/2026: đúng 7 dải). Template cần đủ 7 giá trị; nếu GitHub thay đổi số lượng thì sửa cả danh sách `SecurityGroupIngress`.
-3. AWS Console → CloudFormation (region **Sydney**) → *Create stack* → *Upload a template file* → chọn `ci/ec2/ci-server.yaml`.
+3. AWS Console → CloudFormation (region `us-east-1`) → *Create stack* → *Upload a template file* → chọn `ci/ec2/ci-server.yaml`.
 4. Tên stack: `nt548-lab2-cau3-ci`. Tham số:
 
 | Tham số | Giá trị |
 | --- | --- |
 | `AllowedCidr` | `<IP của bạn>/32` |
 | `GitHubHookCidrs` | giữ mặc định (hoặc theo bước 2) |
-| `KeyName` | key pair ở Sydney |
-| `InstanceType` | `t3.xlarge` |
+| `KeyName` | key pair ở cùng region |
+| `InstanceType` | `t3.large` (tài khoản thường có thể chọn `t3.xlarge` để chạy nhanh hơn) |
 | `VolumeSize` | `40` |
 
 Hoặc dùng AWS CLI:
 
 ```bash
-aws cloudformation deploy --region ap-southeast-2 --profile <profile> \
+aws cloudformation deploy --region us-east-1 --profile <profile> \
   --stack-name nt548-lab2-cau3-ci --template-file ci/ec2/ci-server.yaml \
   --parameter-overrides AllowedCidr=<IP>/32 KeyName=<key-pair>
-aws cloudformation describe-stacks --region ap-southeast-2 --profile <profile> \
+aws cloudformation describe-stacks --region us-east-1 --profile <profile> \
   --stack-name nt548-lab2-cau3-ci --query 'Stacks[0].Outputs'
 ```
 
@@ -169,7 +169,7 @@ File `.env` nằm trên EC2, không commit.
 4. *Manage Jenkins* → *System*:
    - *Global properties* → *Environment variables*: `DOCKERHUB_USER` = username Docker Hub.
    - *SonarQube servers*: Name `SonarQube`, Server URL `http://sonarqube:9000`, token `sonar-token`.
-5. *Manage Jenkins* → *Tools* → *SonarQube Scanner installations*: Name `SonarScanner`, chọn *Install automatically*.
+5. *Manage Jenkins* → *Tools* → *SonarQube Scanner installations*: Name `SonarScanner`, bỏ chọn *Install automatically*, *SONAR_RUNNER_HOME* = `/opt/sonar-scanner` (đã cài sẵn trong image Jenkins).
 
 ### 6.3. Job pipeline
 
@@ -268,8 +268,8 @@ Diễn tập dùng registry cục bộ thay Docker Hub và k3s trong container; 
 2. AWS: xóa stack `nt548-lab2-cau3-ci` (xóa EC2, ổ EBS, Elastic IP, Security Group; dữ liệu Jenkins, SonarQube và k3s mất theo):
 
 ```bash
-aws cloudformation delete-stack --region ap-southeast-2 --profile <profile> --stack-name nt548-lab2-cau3-ci
-aws cloudformation wait stack-delete-complete --region ap-southeast-2 --profile <profile> --stack-name nt548-lab2-cau3-ci
+aws cloudformation delete-stack --region us-east-1 --profile <profile> --stack-name nt548-lab2-cau3-ci
+aws cloudformation wait stack-delete-complete --region us-east-1 --profile <profile> --stack-name nt548-lab2-cau3-ci
 ```
 
 3. Docker Hub: thu hồi Access Token; xóa tag/repo nếu không cần giữ.

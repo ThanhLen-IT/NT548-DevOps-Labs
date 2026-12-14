@@ -1,4 +1,4 @@
-# Jenkins LTS + Docker CLI + buildx (dùng docker.sock của EC2) + kubectl + Node.js 24 cho pipeline Câu 3
+# Jenkins LTS + Docker CLI + buildx (dùng docker.sock của EC2) + kubectl + Node.js 24 + SonarScanner cho pipeline Câu 3
 FROM jenkins/jenkins:lts-jdk21
 
 USER root
@@ -18,6 +18,16 @@ RUN ARCH="$(dpkg --print-architecture)" \
   && KUBECTL_VERSION="$(curl -fsSL https://dl.k8s.io/release/stable.txt)" \
   && curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl" \
   && chmod 0755 /usr/local/bin/kubectl
+
+# Cài sẵn SonarScanner để không phụ thuộc danh mục công cụ tải tự động của Jenkins.
+# Khai báo trong Manage Jenkins > Tools: SONAR_RUNNER_HOME = /opt/sonar-scanner
+ARG SONAR_SCANNER_VERSION=7.3.0.5189
+ARG SONAR_SCANNER_SHA256=a251d0793cb6bd889e4fd30299bb5dc4e07433e57133b16fc227aca98f8d2c2d
+RUN curl -fsSLo /tmp/scanner.zip "https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-${SONAR_SCANNER_VERSION}.zip" \
+  && echo "${SONAR_SCANNER_SHA256}  /tmp/scanner.zip" | sha256sum -c - \
+  && unzip -q /tmp/scanner.zip -d /opt \
+  && ln -s "/opt/sonar-scanner-${SONAR_SCANNER_VERSION}" /opt/sonar-scanner \
+  && rm /tmp/scanner.zip
 
 USER jenkins
 
