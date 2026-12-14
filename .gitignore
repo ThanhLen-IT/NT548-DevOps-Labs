@@ -43,3 +43,6 @@ kubeconfig*
 .venv/
 __pycache__/
 *.pyc
+
+taskcat_outputs/
+packaged-template.yaml

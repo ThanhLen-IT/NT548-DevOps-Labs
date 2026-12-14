@@ -1,0 +1,110 @@
+name: Lab 2 Cau 2 - CloudFormation CI/CD
+
+on:
+  push:
+    branches:
+      - feat/lab2-cau2
+      - main
+    paths:
+      - 'lab1/cloudformation/**'
+      - 'lab2/cau2/**'
+      - '.github/workflows/lab2-cau2-cfn-ci.yml'
+
+env:
+  AWS_REGION: us-east-1
+  ARTIFACT_BUCKET: nt548-nhom2-lab2-cfn-905418485578-us-east-1
+  STACK_NAME: nt548-lab2-cfn-stack
+
+jobs:
+  lint-and-test:
+    name: Validate and Functional Test (cfn-lint & Taskcat)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install cfn-lint and Taskcat
+        run: |
+          python -m pip install --upgrade pip
+          pip install cfn-lint taskcat "setuptools<81"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Run cfn-lint static analysis
+        run: cfn-lint lab1/cloudformation/main.yaml lab1/cloudformation/modules/*.yaml -i W3002
+      - name: Package CloudFormation nested templates
+        run: |
+          aws cloudformation package \
+            --template-file lab1/cloudformation/main.yaml \
+            --s3-bucket ${{ env.ARTIFACT_BUCKET }} \
+            --s3-prefix nested-templates \
+            --output-template-file packaged-template.yaml
+
+      - name: Run Taskcat functional test
+        run: taskcat test run -i lab2/cau2/taskcat/.taskcat.yml
+
+      - name: Upload Taskcat report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taskcat-report
+          path: taskcat_outputs/
+
+  deploy:
+    name: Deploy CloudFormation Stack
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Package CloudFormation template for deployment
+        run: |
+          aws cloudformation package \
+            --template-file lab1/cloudformation/main.yaml \
+            --s3-bucket ${{ env.ARTIFACT_BUCKET }} \
+            --s3-prefix nested-templates \
+            --output-template-file packaged-template.yaml
+
+      - name: Deploy stack using stack-config.json
+        run: |
+          python3 - << 'EOF'
+          import json, subprocess
+
+          with open("lab2/cau2/ci/stack-config.json", "r", encoding="utf-8") as f:
+              cfg = json.load(f)
+
+          params = [f"{k}={v}" for k, v in cfg.get("Parameters", {}).items()]
+          tags = [f"{k}={v}" for k, v in cfg.get("Tags", {}).items()]
+
+          cmd = [
+              "aws", "cloudformation", "deploy",
+              "--template-file", "packaged-template.yaml",
+              "--stack-name", "nt548-lab2-cfn-stack",
+              "--region", "us-east-1",
+              "--capabilities", "CAPABILITY_IAM", "CAPABILITY_NAMED_IAM",
+              "--no-fail-on-empty-changeset",
+              "--parameter-overrides", *params,
+              "--tags", *tags
+          ]
+          subprocess.run(cmd, check=True)
+          EOF
