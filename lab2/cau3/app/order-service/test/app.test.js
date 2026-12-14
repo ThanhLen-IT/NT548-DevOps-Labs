@@ -87,7 +87,7 @@ describe('order-service HTTP API', () => {
     const order = await res.json();
     assert.equal(order.productName, 'Bàn phím cơ');
     assert.equal(order.unitPrice, 850000);
-    assert.equal(order.total, 1);
+    assert.equal(order.total, 2550000);
     assert.equal(order.servedBy, '2.0.0');
     assert.match(order.id, /^[0-9a-f-]{36}$/);
   });
