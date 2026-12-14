@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: demo-app
+data:
+  # order-service gọi product-service qua Service DNS nội bộ
+  PRODUCT_SERVICE_URL: "http://product-service:3001"
+  # Thời gian chờ product-service phản hồi (ms)
+  PRODUCT_TIMEOUT_MS: "2000"

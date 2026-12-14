@@ -1,0 +1,140 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  NT548 Lab 2 Cau 3 - EC2 chay Jenkins, SonarQube (Docker Compose) va k3s.
+  Dung default VPC cua region. Xem lab2/cau3/README.md de deploy va don tai nguyen.
+
+Parameters:
+  AllowedCidr:
+    Type: String
+    Description: IP cua ban dang x.x.x.x/32 - duoc SSH, mo Jenkins, SonarQube va NodePort ung dung
+    AllowedPattern: ^(\d{1,3}\.){3}\d{1,3}/32$
+    ConstraintDescription: Chi chap nhan mot IP dang x.x.x.x/32 (khong dung 0.0.0.0/0)
+
+  GitHubHookCidrs:
+    Type: CommaDelimitedList
+    Description: >-
+      Dung 7 dai IPv4 trong truong "hooks" cua https://api.github.com/meta (kiem tra lai truoc khi deploy).
+      Chi duoc vao cong 8080 de gui webhook.
+    Default: 192.30.252.0/22,185.199.108.0/22,140.82.112.0/20,143.55.64.0/20,9.234.106.48/28,9.234.98.160/28,9.234.98.176/28
+
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+    Description: Key pair da ton tai o region nay (khong commit file .pem)
+
+  InstanceType:
+    Type: String
+    Default: t3.xlarge
+    AllowedValues: [t3.large, t3.xlarge, t3.2xlarge]
+    Description: t3.xlarge = 4 vCPU / 16 GB RAM, du cho Jenkins + SonarQube + k3s
+
+  VolumeSize:
+    Type: Number
+    Default: 40
+    MinValue: 30
+    MaxValue: 100
+    Description: Dung luong EBS goc (GB)
+
+  UbuntuAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+    Description: AMI Ubuntu 24.04 moi nhat do Canonical cong bo qua SSM Parameter Store
+
+Resources:
+  CISecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: NT548 Lab2 Cau3 CI server
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: !Ref AllowedCidr, Description: SSH quan tri }
+        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Ref AllowedCidr, Description: Jenkins UI }
+        - { IpProtocol: tcp, FromPort: 9000, ToPort: 9000, CidrIp: !Ref AllowedCidr, Description: SonarQube UI }
+        - { IpProtocol: tcp, FromPort: 30080, ToPort: 30080, CidrIp: !Ref AllowedCidr, Description: order-service NodePort }
+        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Select [0, !Ref GitHubHookCidrs], Description: GitHub webhook }
+        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Select [1, !Ref GitHubHookCidrs], Description: GitHub webhook }
+        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Select [2, !Ref GitHubHookCidrs], Description: GitHub webhook }
+        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Select [3, !Ref GitHubHookCidrs], Description: GitHub webhook }
+        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Select [4, !Ref GitHubHookCidrs], Description: GitHub webhook }
+        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Select [5, !Ref GitHubHookCidrs], Description: GitHub webhook }
+        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Select [6, !Ref GitHubHookCidrs], Description: GitHub webhook }
+      Tags:
+        - { Key: Name, Value: nt548-lab2-cau3-ci-sg }
+
+  CIInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: !Ref InstanceType
+      KeyName: !Ref KeyName
+      ImageId: !Ref UbuntuAmiId
+      SecurityGroupIds: [!GetAtt CISecurityGroup.GroupId]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs:
+            VolumeSize: !Ref VolumeSize
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      Tags:
+        - { Key: Name, Value: nt548-lab2-cau3-ci }
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          # Log: /var/log/user-data.log ; xong khi co file /opt/ci/READY
+          set -euxo pipefail
+          exec > >(tee -a /var/log/user-data.log) 2>&1
+          export DEBIAN_FRONTEND=noninteractive
+
+          apt-get update
+          apt-get install -y ca-certificates curl gnupg git
+
+          # Docker Engine + Compose plugin tu repo chinh thuc cua Docker
+          install -m 0755 -d /etc/apt/keyrings
+          curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+          chmod a+r /etc/apt/keyrings/docker.asc
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+            > /etc/apt/sources.list.d/docker.list
+          apt-get update
+          apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+          usermod -aG docker ubuntu
+
+          # SonarQube (Elasticsearch) can vm.max_map_count >= 262144
+          echo 'vm.max_map_count=262144' > /etc/sysctl.d/99-sonarqube.conf
+          sysctl --system
+
+          # k3s 1 node; them IP private vao chung chi de Jenkins (trong container) goi API
+          PRIVATE_IP=$(hostname -I | awk '{print $1}')
+          curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --write-kubeconfig-mode 644 --tls-san ${PRIVATE_IP} --disable traefik" sh -
+          until /usr/local/bin/kubectl get nodes 2>/dev/null | grep -q ' Ready'; do sleep 5; done
+
+          # Thu muc du lieu CI; Jenkins chay uid 1000
+          mkdir -p /opt/ci/jenkins_home /opt/ci/kube
+          sed "s#https://127.0.0.1:6443#https://${PRIVATE_IP}:6443#" /etc/rancher/k3s/k3s.yaml > /opt/ci/kube/config
+          chown -R 1000:1000 /opt/ci/jenkins_home /opt/ci/kube
+          chmod 600 /opt/ci/kube/config
+
+          touch /opt/ci/READY
+
+  CIEIP:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      InstanceId: !Ref CIInstance
+      Tags:
+        - { Key: Name, Value: nt548-lab2-cau3-ci-eip }
+
+Outputs:
+  PublicIP:
+    Description: Elastic IP cua CI server (giu nguyen khi stop/start)
+    Value: !Ref CIEIP
+  PrivateIP:
+    Description: IP private (kubeconfig cua Jenkins tro toi dia chi nay)
+    Value: !GetAtt CIInstance.PrivateIp
+  SSHCommand:
+    Value: !Sub ssh -i <duong-dan>/${KeyName}.pem ubuntu@${CIEIP}
+  JenkinsURL:
+    Value: !Sub http://${CIEIP}:8080
+  SonarQubeURL:
+    Value: !Sub http://${CIEIP}:9000
+  OrderServiceURL:
+    Value: !Sub http://${CIEIP}:30080
+  GitHubWebhookURL:
+    Value: !Sub http://${CIEIP}:8080/github-webhook/

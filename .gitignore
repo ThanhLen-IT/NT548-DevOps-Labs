@@ -9,6 +9,18 @@ tfplan
 crash.log
 crash.*.log
 
+# Node.js / SonarQube (Lab 2 Câu 3)
+node_modules/
+coverage/
+.scannerwork/
+
+# Kubernetes credentials
+kubeconfig*
+*.kubeconfig
+
+# File tạm của Microsoft Office
+~$*
+
 # Local configuration
 *.tfvars
 *.tfvars.json
