@@ -1,0 +1,288 @@
+Started by GitHub push by duy1504
+Obtained lab2/cau3/Jenkinsfile from git https://github.com/duy1504/NT548-DevOps-Labs.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/nt548-lab2-cau3
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] timeout
+[2026-12-14T17:01:27.778Z] Timeout set to expire in 30 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+[2026-12-14T17:01:27.946Z] The recommended git tool is: git
+[2026-12-14T17:01:27.949Z] using credential github-creds
+[2026-12-14T17:01:27.960Z]  > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/nt548-lab2-cau3/.git # timeout=10
+[2026-12-14T17:01:27.971Z] Fetching changes from the remote Git repository
+[2026-12-14T17:01:27.973Z]  > git config remote.origin.url https://github.com/duy1504/NT548-DevOps-Labs.git # timeout=10
+[2026-12-14T17:01:27.980Z] Fetching upstream changes from https://github.com/duy1504/NT548-DevOps-Labs.git
+[2026-12-14T17:01:27.981Z]  > git --version # timeout=10
+[2026-12-14T17:01:27.989Z]  > git --version # 'git version 2.47.3'
+[2026-12-14T17:01:27.989Z] using GIT_ASKPASS to set credentials 
+[2026-12-14T17:01:27.995Z]  > git fetch --tags --force --progress -- https://github.com/duy1504/NT548-DevOps-Labs.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-12-14T17:01:28.472Z]  > git rev-parse refs/remotes/origin/lab2-cau3^{commit} # timeout=10
+[2026-12-14T17:01:28.479Z] Checking out Revision 3ba0fc8461894e3b196c51d888b5f99a18a1ffab (refs/remotes/origin/lab2-cau3)
+[2026-12-14T17:01:28.479Z]  > git config core.sparsecheckout # timeout=10
+[2026-12-14T17:01:28.487Z]  > git checkout -f 3ba0fc8461894e3b196c51d888b5f99a18a1ffab # timeout=10
+[2026-12-14T17:01:28.503Z] Commit message: "test(lab2-cau3): break a test on purpose"
+[2026-12-14T17:01:28.504Z]  > git rev-list --no-walk c64c26cf0d72ae9b50ec2a4f58415b01b99d79ce # timeout=10
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:01:28.892Z] + git rev-parse --short=7 HEAD
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] echo
+[2026-12-14T17:01:29.117Z] Image tag: 4-3ba0fc8
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+[2026-12-14T17:01:29.338Z] Running in /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/product-service
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:01:29.647Z] + npm ci --no-audit --no-fund
+[2026-12-14T17:01:31.511Z] 
+[2026-12-14T17:01:31.511Z] added 65 packages in 2s
+[Pipeline] sh
+[2026-12-14T17:01:31.816Z] + npm test
+[2026-12-14T17:01:31.816Z] 
+[2026-12-14T17:01:31.816Z] > product-service@1.0.0 pretest
+[2026-12-14T17:01:31.816Z] > node -e "require('node:fs').mkdirSync('coverage', { recursive: true })"
+[2026-12-14T17:01:31.816Z] 
+[2026-12-14T17:01:32.067Z] 
+[2026-12-14T17:01:32.067Z] > product-service@1.0.0 test
+[2026-12-14T17:01:32.067Z] > node --test --experimental-test-coverage --test-coverage-include=src/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info
+[2026-12-14T17:01:32.067Z] 
+[2026-12-14T17:01:32.318Z] ▶ product-service không bật API key
+[2026-12-14T17:01:32.318Z]   ✔ GET /health trả về trạng thái và phiên bản (118.555966ms)
+[2026-12-14T17:01:32.318Z]   ✔ GET /products trả về danh sách sản phẩm (8.175863ms)
+[2026-12-14T17:01:32.318Z]   ✔ GET /products/:id trả về đúng sản phẩm (7.377205ms)
+[2026-12-14T17:01:32.318Z]   ✔ GET /products/:id trả 404 khi không tồn tại (10.212038ms)
+[2026-12-14T17:01:32.318Z]   ✔ route không tồn tại trả 404 (4.995928ms)
+[2026-12-14T17:01:32.318Z]   ✔ không lộ header x-powered-by (4.586214ms)
+[2026-12-14T17:01:32.568Z] ✔ product-service không bật API key (172.656304ms)
+[2026-12-14T17:01:32.568Z] ▶ product-service bật API key
+[2026-12-14T17:01:32.568Z]   ✔ /health không cần API key (34.503248ms)
+[2026-12-14T17:01:32.568Z]   ✔ /products từ chối khi thiếu API key (6.355189ms)
+[2026-12-14T17:01:32.568Z]   ✔ /products từ chối khi sai API key (7.184877ms)
+[2026-12-14T17:01:32.568Z]   ✔ /products chấp nhận API key đúng (3.91783ms)
+[2026-12-14T17:01:32.568Z] ✔ product-service bật API key (55.799436ms)
+[2026-12-14T17:01:32.568Z] ℹ tests 10
+[2026-12-14T17:01:32.568Z] ℹ suites 2
+[2026-12-14T17:01:32.568Z] ℹ pass 10
+[2026-12-14T17:01:32.568Z] ℹ fail 0
+[2026-12-14T17:01:32.568Z] ℹ cancelled 0
+[2026-12-14T17:01:32.568Z] ℹ skipped 0
+[2026-12-14T17:01:32.568Z] ℹ todo 0
+[2026-12-14T17:01:32.568Z] ℹ duration_ms 578.549332
+[2026-12-14T17:01:32.568Z] ℹ start of coverage report
+[2026-12-14T17:01:32.568Z] ℹ -------------------------------------------------------------
+[2026-12-14T17:01:32.568Z] ℹ file         | line % | branch % | funcs % | uncovered lines
+[2026-12-14T17:01:32.568Z] ℹ -------------------------------------------------------------
+[2026-12-14T17:01:32.568Z] ℹ src          |        |          |         | 
+[2026-12-14T17:01:32.568Z] ℹ  app.js      | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:01:32.568Z] ℹ  products.js | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:01:32.568Z] ℹ -------------------------------------------------------------
+[2026-12-14T17:01:32.568Z] ℹ all files    | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:01:32.568Z] ℹ -------------------------------------------------------------
+[2026-12-14T17:01:32.568Z] ℹ end of coverage report
+[Pipeline] sh
+[2026-12-14T17:01:32.864Z] + sed -i s#^SF:#SF:app/product-service/# coverage/lcov.info
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+[2026-12-14T17:01:32.950Z] Running in /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/order-service
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:01:33.255Z] + npm ci --no-audit --no-fund
+[2026-12-14T17:01:34.168Z] 
+[2026-12-14T17:01:34.168Z] added 65 packages in 934ms
+[Pipeline] sh
+[2026-12-14T17:01:34.457Z] + npm test
+[2026-12-14T17:01:34.457Z] 
+[2026-12-14T17:01:34.457Z] > order-service@1.0.0 pretest
+[2026-12-14T17:01:34.457Z] > node -e "require('node:fs').mkdirSync('coverage', { recursive: true })"
+[2026-12-14T17:01:34.457Z] 
+[2026-12-14T17:01:34.707Z] 
+[2026-12-14T17:01:34.707Z] > order-service@1.0.0 test
+[2026-12-14T17:01:34.707Z] > node --test --experimental-test-coverage --test-coverage-include=src/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info
+[2026-12-14T17:01:34.707Z] 
+[2026-12-14T17:01:34.958Z] ▶ validateOrder
+[2026-12-14T17:01:34.958Z]   ✔ chấp nhận đơn hợp lệ (1.668671ms)
+[2026-12-14T17:01:34.958Z]   ✔ từ chối productId rỗng hoặc sai kiểu (0.555935ms)
+[2026-12-14T17:01:34.958Z]   ✔ từ chối quantity không hợp lệ (0.435084ms)
+[2026-12-14T17:01:34.958Z] ✔ validateOrder (5.106901ms)
+[2026-12-14T17:01:34.958Z] ▶ createApp
+[2026-12-14T17:01:34.958Z]   ✔ bắt buộc truyền productClient (1.211164ms)
+[2026-12-14T17:01:34.958Z] ✔ createApp (1.396015ms)
+[2026-12-14T17:01:34.958Z] ▶ order-service HTTP API
+[2026-12-14T17:01:34.958Z]   ✔ GET /health trả về trạng thái và phiên bản (92.071181ms)
+[2026-12-14T17:01:34.958Z]   ✖ POST /orders tạo đơn và tính tổng tiền (24.637008ms)
+[2026-12-14T17:01:34.958Z]   ✔ POST /orders trả 400 khi dữ liệu sai (9.070429ms)
+[2026-12-14T17:01:34.958Z]   ✔ POST /orders trả 400 khi JSON hỏng (7.363462ms)
+[2026-12-14T17:01:35.208Z]   ✔ POST /orders trả 404 khi sản phẩm không tồn tại (6.121889ms)
+[2026-12-14T17:01:35.209Z]   ✔ POST /orders trả 409 khi hết hàng (10.684287ms)
+[2026-12-14T17:01:35.209Z]   ✔ POST /orders trả 503 khi product-service không phản hồi (5.976193ms)
+[2026-12-14T17:01:35.209Z]   ✔ lỗi không mong muốn trả 500 (7.537271ms)
+[2026-12-14T17:01:35.209Z]   ✔ route không tồn tại trả 404 (6.579346ms)
+[2026-12-14T17:01:35.209Z] ✖ order-service HTTP API (183.465805ms)
+[2026-12-14T17:01:35.459Z] ▶ createProductClient
+[2026-12-14T17:01:35.459Z]   ✔ bắt buộc có baseUrl (2.228193ms)
+[2026-12-14T17:01:35.459Z]   ✔ lấy sản phẩm và gửi kèm API key (129.3643ms)
+[2026-12-14T17:01:35.459Z]   ✔ không gửi header khi không có API key (5.695909ms)
+[2026-12-14T17:01:35.459Z]   ✔ mã hóa id trong URL (4.796636ms)
+[2026-12-14T17:01:35.459Z]   ✔ trả null khi sản phẩm không tồn tại (3.53089ms)
+[2026-12-14T17:01:35.459Z]   ✔ ném ProductServiceError khi product-service trả 5xx (3.375002ms)
+[2026-12-14T17:01:35.710Z]   ✔ ném ProductServiceError khi quá thời gian chờ (108.497747ms)
+[2026-12-14T17:01:35.710Z]   ✔ ném ProductServiceError khi không kết nối được (1.28701ms)
+[2026-12-14T17:01:35.710Z] ✔ createProductClient (275.061735ms)
+[2026-12-14T17:01:36.261Z] ℹ tests 21
+[2026-12-14T17:01:36.261Z] ℹ suites 4
+[2026-12-14T17:01:36.261Z] ℹ pass 20
+[2026-12-14T17:01:36.261Z] ℹ fail 1
+[2026-12-14T17:01:36.261Z] ℹ cancelled 0
+[2026-12-14T17:01:36.261Z] ℹ skipped 0
+[2026-12-14T17:01:36.261Z] ℹ todo 0
+[2026-12-14T17:01:36.261Z] ℹ duration_ms 1351.551905
+[2026-12-14T17:01:36.261Z] ℹ start of coverage report
+[2026-12-14T17:01:36.261Z] ℹ -------------------------------------------------------------------
+[2026-12-14T17:01:36.261Z] ℹ file               | line % | branch % | funcs % | uncovered lines
+[2026-12-14T17:01:36.261Z] ℹ -------------------------------------------------------------------
+[2026-12-14T17:01:36.261Z] ℹ src                |        |          |         | 
+[2026-12-14T17:01:36.261Z] ℹ  app.js            | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:01:36.261Z] ℹ  product-client.js | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:01:36.261Z] ℹ -------------------------------------------------------------------
+[2026-12-14T17:01:36.261Z] ℹ all files          | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:01:36.261Z] ℹ -------------------------------------------------------------------
+[2026-12-14T17:01:36.261Z] ℹ end of coverage report
+[2026-12-14T17:01:36.261Z] 
+[2026-12-14T17:01:36.261Z] ✖ failing tests:
+[2026-12-14T17:01:36.261Z] 
+[2026-12-14T17:01:36.261Z] test at test/app.test.js:84:3
+[2026-12-14T17:01:36.261Z] ✖ POST /orders tạo đơn và tính tổng tiền (24.637008ms)
+[2026-12-14T17:01:36.261Z]   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+[2026-12-14T17:01:36.261Z]   
+[2026-12-14T17:01:36.261Z]   2550000 !== 1
+[2026-12-14T17:01:36.261Z]   
+[2026-12-14T17:01:36.261Z]       at TestContext.<anonymous> (/var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/order-service/test/app.test.js:90:12)
+[2026-12-14T17:01:36.261Z]       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-14T17:01:36.261Z]       at async Test.run (node:internal/test_runner/test:1439:7)
+[2026-12-14T17:01:36.261Z]       at async Suite.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+[2026-12-14T17:01:36.261Z]     generatedMessage: true,
+[2026-12-14T17:01:36.261Z]     code: 'ERR_ASSERTION',
+[2026-12-14T17:01:36.261Z]     actual: 2550000,
+[2026-12-14T17:01:36.261Z]     expected: 1,
+[2026-12-14T17:01:36.261Z]     operator: 'strictEqual',
+[2026-12-14T17:01:36.261Z]     diff: 'simple'
+[2026-12-14T17:01:36.261Z]   }
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+Post stage
+[Pipeline] archiveArtifacts
+[2026-12-14T17:01:36.640Z] Archiving artifacts
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (SonarQube Analysis)
+Stage "SonarQube Analysis" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Quality Gate)
+Stage "Quality Gate" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build Images)
+Stage "Build Images" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Trivy Scan)
+Stage "Trivy Scan" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Push Images)
+Stage "Push Images" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to Kubernetes)
+Stage "Deploy to Kubernetes" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Smoke Test)
+Stage "Smoke Test" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] sh
+[2026-12-14T17:01:38.621Z] + kubectl -n demo-app get deploy,pods,svc -o wide
+[2026-12-14T17:01:38.621Z] NAME                              READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS        IMAGES                              SELECTOR
+[2026-12-14T17:01:38.621Z] deployment.apps/order-service     2/2     2            2           38m   order-service     duy1504/order-service:3-c64c26c     app=order-service
+[2026-12-14T17:01:38.621Z] deployment.apps/product-service   2/2     2            2           38m   product-service   duy1504/product-service:3-c64c26c   app=product-service
+[2026-12-14T17:01:38.621Z] 
+[2026-12-14T17:01:38.621Z] NAME                                   READY   STATUS    RESTARTS   AGE     IP           NODE               NOMINATED NODE   READINESS GATES
+[2026-12-14T17:01:38.621Z] pod/order-service-57fc85f659-p6gcf     1/1     Running   0          10m     10.42.0.11   ip-172-31-16-158   <none>           <none>
+[2026-12-14T17:01:38.621Z] pod/order-service-57fc85f659-s7495     1/1     Running   0          9m52s   10.42.0.13   ip-172-31-16-158   <none>           <none>
+[2026-12-14T17:01:38.621Z] pod/product-service-7995cb5769-l6nl5   1/1     Running   0          10m     10.42.0.10   ip-172-31-16-158   <none>           <none>
+[2026-12-14T17:01:38.621Z] pod/product-service-7995cb5769-l922k   1/1     Running   0          9m53s   10.42.0.12   ip-172-31-16-158   <none>           <none>
+[2026-12-14T17:01:38.621Z] 
+[2026-12-14T17:01:38.621Z] NAME                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+[2026-12-14T17:01:38.621Z] service/order-service     NodePort    10.43.205.242   <none>        3002:30080/TCP   38m   app=order-service
+[2026-12-14T17:01:38.621Z] service/product-service   ClusterIP   10.43.247.191   <none>        3001/TCP         38m   app=product-service
+[Pipeline] sh
+[2026-12-14T17:01:38.917Z] + docker image rm duy1504/product-service:4-3ba0fc8 duy1504/order-service:4-3ba0fc8
+[2026-12-14T17:01:38.917Z] + true
+[Pipeline] sh
+[2026-12-14T17:01:39.226Z] + rollback product-service duy1504/product-service:4-3ba0fc8
+[2026-12-14T17:01:39.226Z] + name=product-service
+[2026-12-14T17:01:39.226Z] + new_image=duy1504/product-service:4-3ba0fc8
+[2026-12-14T17:01:39.226Z] + kubectl -n demo-app get deployment product-service --ignore-not-found -o jsonpath={.spec.template.spec.containers[0].image}
+[2026-12-14T17:01:39.226Z] + current=duy1504/product-service:3-c64c26c
+[2026-12-14T17:01:39.226Z] + [ -z duy1504/product-service:4-3ba0fc8 ]
+[2026-12-14T17:01:39.226Z] + [ duy1504/product-service:3-c64c26c != duy1504/product-service:4-3ba0fc8 ]
+[2026-12-14T17:01:39.226Z] + echo product-service: không đổi image trong build này, giữ nguyên
+[2026-12-14T17:01:39.226Z] product-service: không đổi image trong build này, giữ nguyên
+[2026-12-14T17:01:39.226Z] + rollback order-service duy1504/order-service:4-3ba0fc8
+[2026-12-14T17:01:39.226Z] + name=order-service
+[2026-12-14T17:01:39.226Z] + new_image=duy1504/order-service:4-3ba0fc8
+[2026-12-14T17:01:39.226Z] + kubectl -n demo-app get deployment order-service --ignore-not-found -o jsonpath={.spec.template.spec.containers[0].image}
+[2026-12-14T17:01:39.226Z] + current=duy1504/order-service:3-c64c26c
+[2026-12-14T17:01:39.226Z] + [ -z duy1504/order-service:4-3ba0fc8 ]
+[2026-12-14T17:01:39.226Z] + [ duy1504/order-service:3-c64c26c != duy1504/order-service:4-3ba0fc8 ]
+[2026-12-14T17:01:39.226Z] + echo order-service: không đổi image trong build này, giữ nguyên
+[2026-12-14T17:01:39.226Z] order-service: không đổi image trong build này, giữ nguyên
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+ERROR: script returned exit code 1
+Finished: FAILURE

@@ -19,17 +19,20 @@ RUN ARCH="$(dpkg --print-architecture)" \
   && curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl" \
   && chmod 0755 /usr/local/bin/kubectl
 
+USER jenkins
+
+COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
+RUN jenkins-plugin-cli --plugin-file /usr/share/jenkins/ref/plugins.txt
+
 # Cài sẵn SonarScanner để không phụ thuộc danh mục công cụ tải tự động của Jenkins.
+# Đặt sau bước cài plugin để khi đổi phiên bản scanner không phải tải lại plugin.
 # Khai báo trong Manage Jenkins > Tools: SONAR_RUNNER_HOME = /opt/sonar-scanner
 ARG SONAR_SCANNER_VERSION=7.3.0.5189
 ARG SONAR_SCANNER_SHA256=a251d0793cb6bd889e4fd30299bb5dc4e07433e57133b16fc227aca98f8d2c2d
+USER root
 RUN curl -fsSLo /tmp/scanner.zip "https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-${SONAR_SCANNER_VERSION}.zip" \
   && echo "${SONAR_SCANNER_SHA256}  /tmp/scanner.zip" | sha256sum -c - \
   && unzip -q /tmp/scanner.zip -d /opt \
   && ln -s "/opt/sonar-scanner-${SONAR_SCANNER_VERSION}" /opt/sonar-scanner \
   && rm /tmp/scanner.zip
-
 USER jenkins
-
-COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
-RUN jenkins-plugin-cli --plugin-file /usr/share/jenkins/ref/plugins.txt

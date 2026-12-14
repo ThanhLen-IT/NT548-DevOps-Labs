@@ -7,7 +7,7 @@
 //                  app-internal-api-key (Secret text, khóa nội bộ giữa 2 dịch vụ),
 //                  sonar-token (Secret text, dùng trong cấu hình SonarQube server)
 //   - SonarQube server tên 'SonarQube' (URL http://sonarqube:9000)
-//   - Tool SonarQube Scanner tên 'SonarScanner' (Install automatically)
+//   - Tool SonarQube Scanner tên 'SonarScanner' (SONAR_RUNNER_HOME = /opt/sonar-scanner, có sẵn trong image)
 //   - Biến KUBECONFIG đã có sẵn trong container Jenkins (docker-compose.ci.yml)
 
 pipeline {

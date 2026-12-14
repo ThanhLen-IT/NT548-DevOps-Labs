@@ -1,0 +1,954 @@
+Started by GitHub push by duy1504
+Obtained lab2/cau3/Jenkinsfile from git https://github.com/duy1504/NT548-DevOps-Labs.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/nt548-lab2-cau3
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] timeout
+[2026-12-14T17:06:32.995Z] Timeout set to expire in 30 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+[2026-12-14T17:06:33.108Z] The recommended git tool is: git
+[2026-12-14T17:06:33.109Z] using credential github-creds
+[2026-12-14T17:06:33.117Z]  > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/nt548-lab2-cau3/.git # timeout=10
+[2026-12-14T17:06:33.127Z] Fetching changes from the remote Git repository
+[2026-12-14T17:06:33.134Z]  > git config remote.origin.url https://github.com/duy1504/NT548-DevOps-Labs.git # timeout=10
+[2026-12-14T17:06:33.142Z] Fetching upstream changes from https://github.com/duy1504/NT548-DevOps-Labs.git
+[2026-12-14T17:06:33.143Z]  > git --version # timeout=10
+[2026-12-14T17:06:33.150Z]  > git --version # 'git version 2.47.3'
+[2026-12-14T17:06:33.151Z] using GIT_ASKPASS to set credentials 
+[2026-12-14T17:06:33.157Z]  > git fetch --tags --force --progress -- https://github.com/duy1504/NT548-DevOps-Labs.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-12-14T17:06:33.625Z]  > git rev-parse refs/remotes/origin/lab2-cau3^{commit} # timeout=10
+[2026-12-14T17:06:33.631Z] Checking out Revision 872fab5d898ae9ace594d9be178e94db8a325614 (refs/remotes/origin/lab2-cau3)
+[2026-12-14T17:06:33.632Z]  > git config core.sparsecheckout # timeout=10
+[2026-12-14T17:06:33.637Z]  > git checkout -f 872fab5d898ae9ace594d9be178e94db8a325614 # timeout=10
+[2026-12-14T17:06:33.650Z] Commit message: "Revert "test(lab2-cau3): break a test on purpose""
+[2026-12-14T17:06:33.651Z]  > git rev-list --no-walk 3ba0fc8461894e3b196c51d888b5f99a18a1ffab # timeout=10
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:06:33.999Z] + git rev-parse --short=7 HEAD
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] echo
+[2026-12-14T17:06:34.157Z] Image tag: 5-872fab5
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+[2026-12-14T17:06:34.342Z] Running in /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/product-service
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:06:34.643Z] + npm ci --no-audit --no-fund
+[2026-12-14T17:06:35.557Z] 
+[2026-12-14T17:06:35.557Z] added 65 packages in 748ms
+[Pipeline] sh
+[2026-12-14T17:06:35.854Z] + npm test
+[2026-12-14T17:06:35.854Z] 
+[2026-12-14T17:06:35.854Z] > product-service@1.0.0 pretest
+[2026-12-14T17:06:35.854Z] > node -e "require('node:fs').mkdirSync('coverage', { recursive: true })"
+[2026-12-14T17:06:35.854Z] 
+[2026-12-14T17:06:35.854Z] 
+[2026-12-14T17:06:35.854Z] > product-service@1.0.0 test
+[2026-12-14T17:06:35.854Z] > node --test --experimental-test-coverage --test-coverage-include=src/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info
+[2026-12-14T17:06:35.854Z] 
+[2026-12-14T17:06:36.407Z] ▶ product-service không bật API key
+[2026-12-14T17:06:36.407Z]   ✔ GET /health trả về trạng thái và phiên bản (83.778976ms)
+[2026-12-14T17:06:36.407Z]   ✔ GET /products trả về danh sách sản phẩm (7.632896ms)
+[2026-12-14T17:06:36.407Z]   ✔ GET /products/:id trả về đúng sản phẩm (7.026893ms)
+[2026-12-14T17:06:36.407Z]   ✔ GET /products/:id trả 404 khi không tồn tại (4.90866ms)
+[2026-12-14T17:06:36.407Z]   ✔ route không tồn tại trả 404 (4.578705ms)
+[2026-12-14T17:06:36.407Z]   ✔ không lộ header x-powered-by (3.937449ms)
+[2026-12-14T17:06:36.407Z] ✔ product-service không bật API key (129.158486ms)
+[2026-12-14T17:06:36.407Z] ▶ product-service bật API key
+[2026-12-14T17:06:36.407Z]   ✔ /health không cần API key (21.657404ms)
+[2026-12-14T17:06:36.407Z]   ✔ /products từ chối khi thiếu API key (6.234105ms)
+[2026-12-14T17:06:36.407Z]   ✔ /products từ chối khi sai API key (6.096859ms)
+[2026-12-14T17:06:36.407Z]   ✔ /products chấp nhận API key đúng (3.512886ms)
+[2026-12-14T17:06:36.407Z] ✔ product-service bật API key (40.914647ms)
+[2026-12-14T17:06:36.658Z] ℹ tests 10
+[2026-12-14T17:06:36.658Z] ℹ suites 2
+[2026-12-14T17:06:36.658Z] ℹ pass 10
+[2026-12-14T17:06:36.658Z] ℹ fail 0
+[2026-12-14T17:06:36.658Z] ℹ cancelled 0
+[2026-12-14T17:06:36.658Z] ℹ skipped 0
+[2026-12-14T17:06:36.658Z] ℹ todo 0
+[2026-12-14T17:06:36.658Z] ℹ duration_ms 491.079055
+[2026-12-14T17:06:36.658Z] ℹ start of coverage report
+[2026-12-14T17:06:36.658Z] ℹ -------------------------------------------------------------
+[2026-12-14T17:06:36.658Z] ℹ file         | line % | branch % | funcs % | uncovered lines
+[2026-12-14T17:06:36.658Z] ℹ -------------------------------------------------------------
+[2026-12-14T17:06:36.658Z] ℹ src          |        |          |         | 
+[2026-12-14T17:06:36.658Z] ℹ  app.js      | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:06:36.658Z] ℹ  products.js | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:06:36.658Z] ℹ -------------------------------------------------------------
+[2026-12-14T17:06:36.658Z] ℹ all files    | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:06:36.658Z] ℹ -------------------------------------------------------------
+[2026-12-14T17:06:36.658Z] ℹ end of coverage report
+[Pipeline] sh
+[2026-12-14T17:06:36.955Z] + sed -i s#^SF:#SF:app/product-service/# coverage/lcov.info
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+[2026-12-14T17:06:37.052Z] Running in /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/order-service
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:06:37.367Z] + npm ci --no-audit --no-fund
+[2026-12-14T17:06:38.279Z] 
+[2026-12-14T17:06:38.279Z] added 65 packages in 850ms
+[Pipeline] sh
+[2026-12-14T17:06:38.573Z] + npm test
+[2026-12-14T17:06:38.573Z] 
+[2026-12-14T17:06:38.573Z] > order-service@1.0.0 pretest
+[2026-12-14T17:06:38.573Z] > node -e "require('node:fs').mkdirSync('coverage', { recursive: true })"
+[2026-12-14T17:06:38.573Z] 
+[2026-12-14T17:06:38.826Z] 
+[2026-12-14T17:06:38.826Z] > order-service@1.0.0 test
+[2026-12-14T17:06:38.826Z] > node --test --experimental-test-coverage --test-coverage-include=src/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info
+[2026-12-14T17:06:38.826Z] 
+[2026-12-14T17:06:39.378Z] ▶ validateOrder
+[2026-12-14T17:06:39.378Z]   ✔ chấp nhận đơn hợp lệ (1.468449ms)
+[2026-12-14T17:06:39.378Z]   ✔ từ chối productId rỗng hoặc sai kiểu (0.397053ms)
+[2026-12-14T17:06:39.378Z]   ✔ từ chối quantity không hợp lệ (0.270764ms)
+[2026-12-14T17:06:39.378Z] ✔ validateOrder (4.658112ms)
+[2026-12-14T17:06:39.378Z] ▶ createApp
+[2026-12-14T17:06:39.378Z]   ✔ bắt buộc truyền productClient (0.745817ms)
+[2026-12-14T17:06:39.378Z] ✔ createApp (0.897822ms)
+[2026-12-14T17:06:39.378Z] ▶ order-service HTTP API
+[2026-12-14T17:06:39.378Z]   ✔ GET /health trả về trạng thái và phiên bản (87.429433ms)
+[2026-12-14T17:06:39.378Z]   ✔ POST /orders tạo đơn và tính tổng tiền (20.283443ms)
+[2026-12-14T17:06:39.378Z]   ✔ POST /orders trả 400 khi dữ liệu sai (7.111381ms)
+[2026-12-14T17:06:39.378Z]   ✔ POST /orders trả 400 khi JSON hỏng (6.95029ms)
+[2026-12-14T17:06:39.378Z]   ✔ POST /orders trả 404 khi sản phẩm không tồn tại (5.652222ms)
+[2026-12-14T17:06:39.378Z]   ✔ POST /orders trả 409 khi hết hàng (5.616308ms)
+[2026-12-14T17:06:39.378Z]   ✔ POST /orders trả 503 khi product-service không phản hồi (5.519129ms)
+[2026-12-14T17:06:39.378Z]   ✔ lỗi không mong muốn trả 500 (5.624126ms)
+[2026-12-14T17:06:39.378Z]   ✔ route không tồn tại trả 404 (4.281423ms)
+[2026-12-14T17:06:39.378Z] ✔ order-service HTTP API (163.403653ms)
+[2026-12-14T17:06:39.630Z] ▶ createProductClient
+[2026-12-14T17:06:39.630Z]   ✔ bắt buộc có baseUrl (1.617493ms)
+[2026-12-14T17:06:39.630Z]   ✔ lấy sản phẩm và gửi kèm API key (96.885951ms)
+[2026-12-14T17:06:39.630Z]   ✔ không gửi header khi không có API key (5.494462ms)
+[2026-12-14T17:06:39.630Z]   ✔ mã hóa id trong URL (4.257782ms)
+[2026-12-14T17:06:39.630Z]   ✔ trả null khi sản phẩm không tồn tại (3.462562ms)
+[2026-12-14T17:06:39.630Z]   ✔ ném ProductServiceError khi product-service trả 5xx (3.714089ms)
+[2026-12-14T17:06:39.630Z]   ✔ ném ProductServiceError khi quá thời gian chờ (105.485567ms)
+[2026-12-14T17:06:39.630Z]   ✔ ném ProductServiceError khi không kết nối được (1.123282ms)
+[2026-12-14T17:06:39.630Z] ✔ createProductClient (232.61869ms)
+[2026-12-14T17:06:40.181Z] ℹ tests 21
+[2026-12-14T17:06:40.181Z] ℹ suites 4
+[2026-12-14T17:06:40.181Z] ℹ pass 21
+[2026-12-14T17:06:40.181Z] ℹ fail 0
+[2026-12-14T17:06:40.181Z] ℹ cancelled 0
+[2026-12-14T17:06:40.181Z] ℹ skipped 0
+[2026-12-14T17:06:40.181Z] ℹ todo 0
+[2026-12-14T17:06:40.181Z] ℹ duration_ms 1299.550331
+[2026-12-14T17:06:40.181Z] ℹ start of coverage report
+[2026-12-14T17:06:40.181Z] ℹ -------------------------------------------------------------------
+[2026-12-14T17:06:40.181Z] ℹ file               | line % | branch % | funcs % | uncovered lines
+[2026-12-14T17:06:40.181Z] ℹ -------------------------------------------------------------------
+[2026-12-14T17:06:40.181Z] ℹ src                |        |          |         | 
+[2026-12-14T17:06:40.181Z] ℹ  app.js            | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:06:40.181Z] ℹ  product-client.js | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:06:40.181Z] ℹ -------------------------------------------------------------------
+[2026-12-14T17:06:40.181Z] ℹ all files          | 100.00 |   100.00 |  100.00 | 
+[2026-12-14T17:06:40.181Z] ℹ -------------------------------------------------------------------
+[2026-12-14T17:06:40.181Z] ℹ end of coverage report
+[Pipeline] sh
+[2026-12-14T17:06:40.471Z] + sed -i s#^SF:#SF:app/order-service/# coverage/lcov.info
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+Post stage
+[Pipeline] archiveArtifacts
+[2026-12-14T17:06:40.651Z] Archiving artifacts
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (SonarQube Analysis)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] tool
+[Pipeline] dir
+[2026-12-14T17:06:40.942Z] Running in /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3
+[Pipeline] {
+[Pipeline] withSonarQubeEnv
+[2026-12-14T17:06:41.009Z] Injecting SonarQube environment variables using the configuration: SonarQube
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:06:41.341Z] + /opt/sonar-scanner/bin/sonar-scanner -Dsonar.projectVersion=5-872fab5
+[2026-12-14T17:06:42.255Z] 17:06:41.971 INFO  Scanner configuration file: /opt/sonar-scanner-7.3.0.5189/conf/sonar-scanner.properties
+[2026-12-14T17:06:42.256Z] 17:06:41.984 INFO  Project root configuration file: /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/sonar-project.properties
+[2026-12-14T17:06:42.256Z] 17:06:42.032 INFO  SonarScanner CLI 7.3.0.5189
+[2026-12-14T17:06:42.256Z] 17:06:42.040 INFO  Linux 7.0.0-1021-aws amd64
+[2026-12-14T17:06:48.740Z] 17:06:48.280 INFO  Communicating with SonarQube Community Build 26.12.0.136340
+[2026-12-14T17:06:48.740Z] 17:06:48.282 INFO  JRE provisioning: os[linux], arch[x86_64]
+[2026-12-14T17:06:50.095Z] 17:06:49.761 INFO  Starting SonarScanner Engine...
+[2026-12-14T17:06:50.095Z] 17:06:49.764 INFO  Java 21.0.13.1 Eclipse Adoptium (64-bit)
+[2026-12-14T17:06:55.293Z] 17:06:55.095 INFO  Load global settings
+[2026-12-14T17:06:55.543Z] 17:06:55.358 INFO  Load global settings (done) | time=261ms
+[2026-12-14T17:06:55.543Z] 17:06:55.374 INFO  Server id: AA2DD71C-AaJ1HECEW8_-9k4V7NlR
+[2026-12-14T17:06:55.543Z] 17:06:55.389 INFO  Found an active CI vendor: 'Jenkins'
+[2026-12-14T17:06:56.455Z] 17:06:56.242 INFO  Loading required plugins
+[2026-12-14T17:06:56.455Z] 17:06:56.242 INFO  Load plugins index
+[2026-12-14T17:06:56.455Z] 17:06:56.276 INFO  Load plugins index (done) | time=28ms
+[2026-12-14T17:06:56.455Z] 17:06:56.278 INFO  Load/download plugins
+[2026-12-14T17:06:56.455Z] 17:06:56.301 INFO  Load/download plugins (done) | time=25ms
+[2026-12-14T17:06:57.367Z] 17:06:57.047 INFO  Load project settings for component key: 'nt548-lab2-cau3'
+[2026-12-14T17:06:57.367Z] 17:06:57.094 INFO  Load project settings for component key: 'nt548-lab2-cau3' (done) | time=47ms
+[2026-12-14T17:06:57.367Z] 17:06:57.143 INFO  Process project properties
+[2026-12-14T17:06:57.618Z] 17:06:57.409 INFO  Process project properties (done) | time=265ms
+[2026-12-14T17:06:57.618Z] 17:06:57.431 INFO  Project key: nt548-lab2-cau3
+[2026-12-14T17:06:57.618Z] 17:06:57.436 INFO  Base dir: /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3
+[2026-12-14T17:06:57.618Z] 17:06:57.441 INFO  Working dir: /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/.scannerwork
+[2026-12-14T17:06:57.618Z] 17:06:57.527 INFO  Load quality profiles
+[2026-12-14T17:06:57.618Z] 17:06:57.597 INFO  Load quality profiles (done) | time=73ms
+[2026-12-14T17:06:57.875Z] 17:06:57.642 INFO  Load active rules
+[2026-12-14T17:06:58.131Z] 17:06:58.091 INFO  Load active rules (done) | time=448ms
+[2026-12-14T17:06:58.131Z] 17:06:58.104 INFO  Load analysis cache
+[2026-12-14T17:06:58.386Z] 17:06:58.137 INFO  Load analysis cache (7.8 kB) | time=35ms
+[2026-12-14T17:06:58.636Z] 17:06:58.436 INFO  Preprocessing files...
+[2026-12-14T17:06:58.636Z] 17:06:58.565 INFO  1 language detected in 9 preprocessed files (done) | time=125ms
+[2026-12-14T17:06:58.637Z] 17:06:58.566 INFO  0 files ignored because of scm ignore settings
+[2026-12-14T17:06:58.637Z] 17:06:58.571 INFO  Loading plugins for detected languages
+[2026-12-14T17:06:58.637Z] 17:06:58.573 INFO  Load/download plugins
+[2026-12-14T17:06:58.637Z] 17:06:58.599 INFO  Load/download plugins (done) | time=27ms
+[2026-12-14T17:06:59.190Z] 17:06:58.927 INFO  Load project repositories
+[2026-12-14T17:06:59.190Z] 17:06:59.096 INFO  Load project repositories (done) | time=171ms
+[2026-12-14T17:06:59.190Z] 17:06:59.153 INFO  Indexing files...
+[2026-12-14T17:06:59.190Z] 17:06:59.158 INFO  Project configuration:
+[2026-12-14T17:06:59.190Z] 17:06:59.160 INFO    Excluded sources for coverage: **/src/server.js
+[2026-12-14T17:06:59.443Z] 17:06:59.194 INFO  9 files indexed (done) | time=41ms
+[2026-12-14T17:06:59.443Z] 17:06:59.202 INFO  Quality profile for js: Sonar way core
+[2026-12-14T17:06:59.443Z] 17:06:59.216 INFO  ------------- Run sensors on module NT548 Lab 2 Cau 3 - Microservices
+[2026-12-14T17:06:59.443Z] 17:06:59.349 INFO  Load metrics repository
+[2026-12-14T17:06:59.443Z] 17:06:59.426 INFO  Load metrics repository (done) | time=77ms
+[2026-12-14T17:07:00.357Z] 17:07:00.264 INFO  Reflections took 180 ms to scan 1 urls, producing 30 keys and 313 values
+[2026-12-14T17:07:00.609Z] 17:07:00.516 INFO  Sensor IaC YAML File Type Classification Sensor [iac]
+[2026-12-14T17:07:00.609Z] 17:07:00.525 INFO  Sensor IaC YAML File Type Classification Sensor [iac] (done) | time=7ms
+[2026-12-14T17:07:00.609Z] 17:07:00.525 INFO  Sensor IaC hadolint report Sensor [iac]
+[2026-12-14T17:07:00.609Z] 17:07:00.526 INFO  Sensor IaC hadolint report Sensor [iac] (done) | time=0ms
+[2026-12-14T17:07:00.609Z] 17:07:00.531 INFO  Sensor Java Config Sensor [iac]
+[2026-12-14T17:07:00.609Z] 17:07:00.533 INFO  There are no files to be analyzed for the Java language
+[2026-12-14T17:07:00.609Z] 17:07:00.534 INFO  Sensor Java Config Sensor [iac] (done) | time=0ms
+[2026-12-14T17:07:00.609Z] 17:07:00.534 INFO  Sensor IaC Docker Sensor [iac]
+[2026-12-14T17:07:00.611Z] 17:07:00.537 INFO  There are no files to be analyzed for the Docker language
+[2026-12-14T17:07:00.611Z] 17:07:00.537 INFO  Sensor IaC Docker Sensor [iac] (done) | time=8ms
+[2026-12-14T17:07:00.611Z] 17:07:00.538 INFO  Sensor HTML [web]
+[2026-12-14T17:07:00.611Z] 17:07:00.551 INFO  Sensor HTML [web] (done) | time=16ms
+[2026-12-14T17:07:00.611Z] 17:07:00.551 INFO  Sensor JavaScript/TypeScript Coverage [javascript]
+[2026-12-14T17:07:00.611Z] 17:07:00.552 INFO  Analysing [/var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/order-service/coverage/lcov.info, /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/product-service/coverage/lcov.info]
+[2026-12-14T17:07:00.861Z] 17:07:00.643 INFO  Sensor JavaScript/TypeScript Coverage [javascript] (done) | time=90ms
+[2026-12-14T17:07:00.861Z] 17:07:00.646 INFO  Sensor TextAndSecretsSensor [text]
+[2026-12-14T17:07:00.861Z] 17:07:00.702 INFO  Available processors: 2
+[2026-12-14T17:07:00.861Z] 17:07:00.703 INFO  Using 2 threads for analysis.
+[2026-12-14T17:07:01.773Z] 17:07:01.529 INFO  Start fetching files for the text and secrets analysis
+[2026-12-14T17:07:01.773Z] 17:07:01.556 INFO  Using Git CLI to retrieve dirty files
+[2026-12-14T17:07:01.773Z] 17:07:01.595 INFO  Retrieving language associated files and files included via "sonar.text.inclusions" that are tracked by git
+[2026-12-14T17:07:01.773Z] 17:07:01.599 INFO  Starting the text and secrets analysis
+[2026-12-14T17:07:01.773Z] 17:07:01.602 INFO  9 source files to be analyzed for the text and secrets analysis
+[2026-12-14T17:07:01.773Z] 17:07:01.682 INFO  9/9 source files have been analyzed for the text and secrets analysis
+[2026-12-14T17:07:01.773Z] 17:07:01.688 INFO  Sensor TextAndSecretsSensor [text] (done) | time=1045ms
+[2026-12-14T17:07:01.773Z] 17:07:01.693 INFO  ------------- Run sensors on project
+[2026-12-14T17:07:02.685Z] 17:07:02.327 INFO  Sensor JavaScript/TypeScript/CSS analysis [javascript]
+[2026-12-14T17:07:02.936Z] 17:07:02.908 INFO  Detected os: Linux arch: amd64 alpine: false. Platform: LINUX_X64
+[2026-12-14T17:07:02.936Z] 17:07:02.911 INFO  Deploy location /var/jenkins_home/.sonar/js/node-runtime, tagetRuntime: /var/jenkins_home/.sonar/js/node-runtime/node,  version: /var/jenkins_home/.sonar/js/node-runtime/version.txt
+[2026-12-14T17:07:02.936Z] 17:07:02.924 INFO  Using embedded Node.js runtime.
+[2026-12-14T17:07:02.936Z] 17:07:02.924 INFO  Using Node.js executable: '/var/jenkins_home/.sonar/js/node-runtime/node'.
+[2026-12-14T17:07:08.132Z] 17:07:07.201 INFO  Memory configuration: OS (7816 MB), Node.js (2240 MB).
+[2026-12-14T17:07:08.132Z] 17:07:07.221 INFO  gRPC analyze-project server listening on 127.0.0.1:45965
+[2026-12-14T17:07:08.132Z] 17:07:07.813 INFO  Plugin version: [14.6.0.46571]
+[2026-12-14T17:07:13.334Z] 17:07:12.404 INFO  Found 0 tsconfig.json file(s): []
+[2026-12-14T17:07:15.199Z] 17:07:15.011 INFO  9 source files to be analyzed
+[2026-12-14T17:07:15.199Z] 17:07:15.011 INFO  Analyzing 9 file(s) using default options [lib: lib.es2024.d.ts, lib.dom.d.ts]
+[2026-12-14T17:07:15.199Z] 17:07:15.019 INFO  9/9 source files have been analyzed
+[2026-12-14T17:07:15.199Z] 17:07:15.054 INFO  Hit the cache for 0 out of 9
+[2026-12-14T17:07:15.199Z] 17:07:15.057 INFO  Miss the cache for 9 out of 9: ANALYSIS_MODE_INELIGIBLE [9/9]
+[2026-12-14T17:07:15.199Z] 17:07:15.060 INFO  Sensor JavaScript/TypeScript/CSS analysis [javascript] (done) | time=12731ms
+[2026-12-14T17:07:15.199Z] 17:07:15.061 INFO  Sensor IaC Project Sensor [iac]
+[2026-12-14T17:07:15.199Z] 17:07:15.064 INFO  Sensor IaC Project Sensor [iac] (done) | time=4ms
+[2026-12-14T17:07:15.199Z] 17:07:15.064 INFO  Sensor Zero Coverage Sensor
+[2026-12-14T17:07:15.199Z] 17:07:15.065 INFO  Sensor Zero Coverage Sensor (done) | time=0ms
+[2026-12-14T17:07:15.199Z] 17:07:15.067 INFO  ------------- Gather SCA dependencies on project
+[2026-12-14T17:07:15.199Z] 17:07:15.085 INFO  Dependency analysis skipped
+[2026-12-14T17:07:15.199Z] 17:07:15.115 INFO  CPD Executor 1 file had no CPD blocks
+[2026-12-14T17:07:15.199Z] 17:07:15.115 INFO  CPD Executor Calculating CPD for 5 files
+[2026-12-14T17:07:15.199Z] 17:07:15.137 INFO  CPD Executor CPD calculation finished (done) | time=22ms
+[2026-12-14T17:07:15.199Z] 17:07:15.164 INFO  SCM revision ID '872fab5d898ae9ace594d9be178e94db8a325614'
+[2026-12-14T17:07:15.452Z] 17:07:15.382 INFO  Analysis report generated in 227ms, dir size=194.0 kB
+[2026-12-14T17:07:15.452Z] 17:07:15.439 INFO  Analysis report compressed in 57ms, zip size=49.4 kB
+[2026-12-14T17:07:15.704Z] 17:07:15.550 INFO  Analysis report uploaded in 111ms
+[2026-12-14T17:07:15.704Z] 17:07:15.554 INFO  ANALYSIS SUCCESSFUL, you can find the results at: http://sonarqube:9000/dashboard?id=nt548-lab2-cau3
+[2026-12-14T17:07:15.704Z] 17:07:15.555 INFO  Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+[2026-12-14T17:07:15.704Z] 17:07:15.556 INFO  More about the report processing at http://sonarqube:9000/api/ce/task?id=07ee356b-32e3-44fe-a962-88beec77eb30
+[2026-12-14T17:07:16.260Z] 17:07:16.200 INFO  Analysis total time: 26.342 s
+[2026-12-14T17:07:16.510Z] 17:07:16.334 INFO  SonarScanner Engine completed successfully
+[2026-12-14T17:07:16.510Z] 17:07:16.426 INFO  EXECUTION SUCCESS
+[2026-12-14T17:07:16.510Z] 17:07:16.428 INFO  Total time: 34.539s
+[Pipeline] }
+[Pipeline] // withSonarQubeEnv
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Quality Gate)
+[Pipeline] timeout
+[2026-12-14T17:07:17.150Z] Timeout set to expire in 5 min 0 sec
+[Pipeline] {
+[Pipeline] waitForQualityGate
+[2026-12-14T17:07:17.226Z] Checking status of SonarQube task '07ee356b-32e3-44fe-a962-88beec77eb30' on server 'SonarQube'
+[2026-12-14T17:07:17.251Z] SonarQube task '07ee356b-32e3-44fe-a962-88beec77eb30' status is 'IN_PROGRESS'
+[2026-12-14T17:07:18.399Z] SonarQube task '07ee356b-32e3-44fe-a962-88beec77eb30' status is 'SUCCESS'
+[2026-12-14T17:07:18.399Z] SonarQube task '07ee356b-32e3-44fe-a962-88beec77eb30' completed. Quality gate is 'OK'
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build Images)
+[Pipeline] dir
+[2026-12-14T17:07:18.671Z] Running in /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/product-service
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:07:19.023Z] + docker build --pull --build-arg APP_VERSION=5-872fab5 -t duy1504/product-service:5-872fab5 .
+[2026-12-14T17:07:19.574Z] #0 building with "default" instance using docker driver
+[2026-12-14T17:07:19.574Z] 
+[2026-12-14T17:07:19.574Z] #1 [internal] load build definition from Dockerfile
+[2026-12-14T17:07:19.574Z] #1 transferring dockerfile: 1.13kB done
+[2026-12-14T17:07:19.574Z] #1 DONE 0.0s
+[2026-12-14T17:07:19.574Z] 
+[2026-12-14T17:07:19.574Z] #2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+[2026-12-14T17:07:19.574Z] #2 DONE 0.2s
+[2026-12-14T17:07:19.824Z] 
+[2026-12-14T17:07:19.824Z] #3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+[2026-12-14T17:07:19.824Z] #3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+[2026-12-14T17:07:19.824Z] #3 CACHED
+[2026-12-14T17:07:19.824Z] 
+[2026-12-14T17:07:19.824Z] #4 [internal] load metadata for docker.io/library/node:24-alpine
+[2026-12-14T17:07:20.076Z] #4 DONE 0.1s
+[2026-12-14T17:07:20.076Z] 
+[2026-12-14T17:07:20.076Z] #5 [internal] load .dockerignore
+[2026-12-14T17:07:20.076Z] #5 transferring context: 110B done
+[2026-12-14T17:07:20.076Z] #5 DONE 0.0s
+[2026-12-14T17:07:20.076Z] 
+[2026-12-14T17:07:20.076Z] #6 [internal] load build context
+[2026-12-14T17:07:20.076Z] #6 transferring context: 193B done
+[2026-12-14T17:07:20.076Z] #6 DONE 0.0s
+[2026-12-14T17:07:20.076Z] 
+[2026-12-14T17:07:20.076Z] #7 [deps 1/4] FROM docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
+[2026-12-14T17:07:20.076Z] #7 resolve docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 0.0s done
+[2026-12-14T17:07:20.076Z] #7 DONE 0.0s
+[2026-12-14T17:07:20.330Z] 
+[2026-12-14T17:07:20.330Z] #7 [deps 1/4] FROM docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
+[2026-12-14T17:07:20.330Z] #7 CACHED
+[2026-12-14T17:07:20.330Z] 
+[2026-12-14T17:07:20.330Z] #8 [deps 2/4] WORKDIR /app
+[2026-12-14T17:07:20.330Z] #8 CACHED
+[2026-12-14T17:07:20.330Z] 
+[2026-12-14T17:07:20.330Z] #9 [deps 3/4] COPY package.json package-lock.json ./
+[2026-12-14T17:07:20.330Z] #9 CACHED
+[2026-12-14T17:07:20.330Z] 
+[2026-12-14T17:07:20.330Z] #10 [deps 4/4] RUN npm ci --omit=dev --no-audit --no-fund
+[2026-12-14T17:07:20.330Z] #10 CACHED
+[2026-12-14T17:07:20.330Z] 
+[2026-12-14T17:07:20.330Z] #11 [stage-1 2/6] RUN rm -rf /usr/local/lib/node_modules /opt/yarn-*     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+[2026-12-14T17:07:20.881Z] #11 DONE 0.7s
+[2026-12-14T17:07:21.132Z] 
+[2026-12-14T17:07:21.132Z] #12 [stage-1 3/6] WORKDIR /app
+[2026-12-14T17:07:21.132Z] #12 DONE 0.1s
+[2026-12-14T17:07:21.132Z] 
+[2026-12-14T17:07:21.132Z] #13 [stage-1 4/6] COPY --from=deps /app/node_modules ./node_modules
+[2026-12-14T17:07:21.132Z] #13 DONE 0.2s
+[2026-12-14T17:07:21.132Z] 
+[2026-12-14T17:07:21.132Z] #14 [stage-1 5/6] COPY package.json ./
+[2026-12-14T17:07:21.132Z] #14 DONE 0.1s
+[2026-12-14T17:07:21.132Z] 
+[2026-12-14T17:07:21.132Z] #15 [stage-1 6/6] COPY src ./src
+[2026-12-14T17:07:21.132Z] #15 DONE 0.1s
+[2026-12-14T17:07:21.382Z] 
+[2026-12-14T17:07:21.382Z] #16 exporting to image
+[2026-12-14T17:07:21.382Z] #16 exporting layers
+[2026-12-14T17:07:21.633Z] #16 exporting layers 0.4s done
+[2026-12-14T17:07:21.633Z] #16 exporting manifest sha256:b515f822cb6b898326c29509d1ba376fca0fa149e5a4a658c8bb6d288222536c 0.0s done
+[2026-12-14T17:07:21.633Z] #16 exporting config sha256:b60f3663966e71446f73a29710aced5f7da87e296b2b4f7944aefb8b74482a71 0.0s done
+[2026-12-14T17:07:21.633Z] #16 exporting attestation manifest sha256:fc46486e2d05de92c64b3f63c824bb51ad74b84c70020ccf61fc7aec416ffbef 0.0s done
+[2026-12-14T17:07:21.633Z] #16 exporting manifest list sha256:97cb61b2023765913b3309de1218bdda8c9c342d096536736529143f97a144e3 0.0s done
+[2026-12-14T17:07:21.633Z] #16 naming to docker.io/duy1504/product-service:5-872fab5
+[2026-12-14T17:07:21.883Z] #16 naming to docker.io/duy1504/product-service:5-872fab5 done
+[2026-12-14T17:07:21.884Z] #16 unpacking to docker.io/duy1504/product-service:5-872fab5
+[2026-12-14T17:07:21.884Z] #16 unpacking to docker.io/duy1504/product-service:5-872fab5 0.3s done
+[2026-12-14T17:07:22.134Z] #16 DONE 0.8s
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+[2026-12-14T17:07:22.225Z] Running in /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/order-service
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:07:22.539Z] + docker build --pull --build-arg APP_VERSION=5-872fab5 -t duy1504/order-service:5-872fab5 .
+[2026-12-14T17:07:22.791Z] #0 building with "default" instance using docker driver
+[2026-12-14T17:07:22.791Z] 
+[2026-12-14T17:07:22.791Z] #1 [internal] load build definition from Dockerfile
+[2026-12-14T17:07:22.791Z] #1 transferring dockerfile: 1.13kB done
+[2026-12-14T17:07:22.791Z] #1 DONE 0.0s
+[2026-12-14T17:07:22.791Z] 
+[2026-12-14T17:07:22.791Z] #2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+[2026-12-14T17:07:22.791Z] #2 DONE 0.1s
+[2026-12-14T17:07:23.041Z] 
+[2026-12-14T17:07:23.041Z] #3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+[2026-12-14T17:07:23.041Z] #3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+[2026-12-14T17:07:23.041Z] #3 CACHED
+[2026-12-14T17:07:23.041Z] 
+[2026-12-14T17:07:23.041Z] #4 [internal] load metadata for docker.io/library/node:24-alpine
+[2026-12-14T17:07:23.041Z] #4 DONE 0.1s
+[2026-12-14T17:07:23.041Z] 
+[2026-12-14T17:07:23.041Z] #5 [internal] load .dockerignore
+[2026-12-14T17:07:23.041Z] #5 transferring context: 110B done
+[2026-12-14T17:07:23.041Z] #5 DONE 0.0s
+[2026-12-14T17:07:23.292Z] 
+[2026-12-14T17:07:23.292Z] #6 [internal] load build context
+[2026-12-14T17:07:23.292Z] #6 transferring context: 199B done
+[2026-12-14T17:07:23.292Z] #6 DONE 0.0s
+[2026-12-14T17:07:23.292Z] 
+[2026-12-14T17:07:23.292Z] #7 [deps 1/4] FROM docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
+[2026-12-14T17:07:23.292Z] #7 resolve docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 0.0s done
+[2026-12-14T17:07:23.292Z] #7 DONE 0.0s
+[2026-12-14T17:07:23.292Z] 
+[2026-12-14T17:07:23.292Z] #7 [deps 1/4] FROM docker.io/library/node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
+[2026-12-14T17:07:23.292Z] #7 CACHED
+[2026-12-14T17:07:23.292Z] 
+[2026-12-14T17:07:23.292Z] #8 [deps 2/4] WORKDIR /app
+[2026-12-14T17:07:23.292Z] #8 CACHED
+[2026-12-14T17:07:23.292Z] 
+[2026-12-14T17:07:23.292Z] #9 [deps 3/4] COPY package.json package-lock.json ./
+[2026-12-14T17:07:23.292Z] #9 CACHED
+[2026-12-14T17:07:23.292Z] 
+[2026-12-14T17:07:23.292Z] #10 [deps 4/4] RUN npm ci --omit=dev --no-audit --no-fund
+[2026-12-14T17:07:23.292Z] #10 CACHED
+[2026-12-14T17:07:23.292Z] 
+[2026-12-14T17:07:23.292Z] #11 [stage-1 2/6] RUN rm -rf /usr/local/lib/node_modules /opt/yarn-*     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+[2026-12-14T17:07:23.843Z] #11 DONE 0.5s
+[2026-12-14T17:07:23.843Z] 
+[2026-12-14T17:07:23.843Z] #12 [stage-1 3/6] WORKDIR /app
+[2026-12-14T17:07:23.843Z] #12 DONE 0.1s
+[2026-12-14T17:07:23.843Z] 
+[2026-12-14T17:07:23.843Z] #13 [stage-1 4/6] COPY --from=deps /app/node_modules ./node_modules
+[2026-12-14T17:07:23.843Z] #13 DONE 0.2s
+[2026-12-14T17:07:24.094Z] 
+[2026-12-14T17:07:24.094Z] #14 [stage-1 5/6] COPY package.json ./
+[2026-12-14T17:07:24.094Z] #14 DONE 0.1s
+[2026-12-14T17:07:24.094Z] 
+[2026-12-14T17:07:24.094Z] #15 [stage-1 6/6] COPY src ./src
+[2026-12-14T17:07:24.094Z] #15 DONE 0.1s
+[2026-12-14T17:07:24.094Z] 
+[2026-12-14T17:07:24.094Z] #16 exporting to image
+[2026-12-14T17:07:24.094Z] #16 exporting layers
+[2026-12-14T17:07:24.345Z] #16 exporting layers 0.4s done
+[2026-12-14T17:07:24.596Z] #16 exporting manifest sha256:7f4ae12802597cbc7f7382318761397e1f3058ec0ea4d84e62dd64a8bc074c86 0.0s done
+[2026-12-14T17:07:24.597Z] #16 exporting config sha256:f12ea3a09efed33b79852c671549b119f162b380ba09eb46fa9cff1924f291a8 0.0s done
+[2026-12-14T17:07:24.597Z] #16 exporting attestation manifest sha256:23272077dd61dc80447aa56543c6c49622ac8756fca253965a7c1f651bae5106 0.0s done
+[2026-12-14T17:07:24.597Z] #16 exporting manifest list sha256:da6609c5f236f0da9b84d52b2d557594be4e7817cbd4e029382b81d0e8b416c8 0.0s done
+[2026-12-14T17:07:24.597Z] #16 naming to docker.io/duy1504/order-service:5-872fab5
+[2026-12-14T17:07:24.852Z] #16 naming to docker.io/duy1504/order-service:5-872fab5 done
+[2026-12-14T17:07:24.852Z] #16 unpacking to docker.io/duy1504/order-service:5-872fab5
+[2026-12-14T17:07:24.852Z] #16 unpacking to docker.io/duy1504/order-service:5-872fab5 0.2s done
+[2026-12-14T17:07:25.105Z] #16 DONE 0.8s
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Trivy Scan)
+[Pipeline] sh
+[2026-12-14T17:07:25.600Z] + scan duy1504/product-service:5-872fab5 trivy-product-service.txt
+[2026-12-14T17:07:25.600Z] + docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --exit-code 0 --no-progress duy1504/product-service:5-872fab5
+[2026-12-14T17:07:26.512Z] 2026-12-14T17:07:26Z	INFO	[vuln] Vulnerability scanning is enabled
+[2026-12-14T17:07:26.512Z] 2026-12-14T17:07:26Z	INFO	[secret] Secret scanning is enabled
+[2026-12-14T17:07:26.512Z] 2026-12-14T17:07:26Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+[2026-12-14T17:07:26.512Z] 2026-12-14T17:07:26Z	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+[2026-12-14T17:07:29.742Z] 2026-12-14T17:07:29Z	INFO	Detected OS	family="alpine" version="3.25.0"
+[2026-12-14T17:07:29.742Z] 2026-12-14T17:07:29Z	WARN	This OS version is not on the EOL list	family="alpine" version="3.25"
+[2026-12-14T17:07:29.742Z] 2026-12-14T17:07:29Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.25" repository="" pkg_num=19
+[2026-12-14T17:07:29.742Z] 2026-12-14T17:07:29Z	INFO	Number of language-specific files	num=1
+[2026-12-14T17:07:29.742Z] 2026-12-14T17:07:29Z	INFO	[node-pkg] Detecting vulnerabilities...
+[2026-12-14T17:07:29.742Z] + cat trivy-product-service.txt
+[2026-12-14T17:07:29.742Z] 
+[2026-12-14T17:07:29.742Z] Report Summary
+[2026-12-14T17:07:29.742Z] 
+[2026-12-14T17:07:29.742Z] ┌───────────────────────────────────────────────────────┬──────────┬─────────────────┬─────────┐
+[2026-12-14T17:07:29.742Z] │                        Target                         │   Type   │ Vulnerabilities │ Secrets │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ duy1504/product-service:5-872fab5 (alpine 3.25.0)     │  alpine  │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/accepts/package.json                 │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/body-parser/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/bytes/package.json                   │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/call-bind-apply-helpers/package.json │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/call-bound/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/content-disposition/package.json     │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/content-type/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/cookie-signature/package.json        │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/cookie/package.json                  │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/debug/package.json                   │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/depd/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/dunder-proto/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/ee-first/package.json                │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/encodeurl/package.json               │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/es-define-property/package.json      │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/es-errors/package.json               │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/es-object-atoms/package.json         │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/escape-html/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/etag/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/express/package.json                 │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/finalhandler/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/forwarded/package.json               │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/fresh/package.json                   │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.742Z] │ app/node_modules/function-bind/package.json           │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.742Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/get-intrinsic/package.json           │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/get-proto/package.json               │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/gopd/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/has-symbols/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/hasown/package.json                  │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/http-errors/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/iconv-lite/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/inherits/package.json                │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/ipaddr.js/package.json               │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/is-promise/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/math-intrinsics/package.json         │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/media-typer/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/merge-descriptors/package.json       │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/mime-db/package.json                 │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/mime-types/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/ms/package.json                      │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/negotiator/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/object-inspect/package.json          │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/on-finished/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/once/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/parseurl/package.json                │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/path-to-regexp/package.json          │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/proxy-addr/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/qs/package.json                      │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/range-parser/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/raw-body/package.json                │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/router/package.json                  │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/safer-buffer/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/send/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/serve-static/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/setprototypeof/package.json          │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/side-channel-list/package.json       │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/side-channel-map/package.json        │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/side-channel-weakmap/package.json    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/side-channel/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/statuses/package.json                │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/toidentifier/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/type-is/package.json                 │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/unpipe/package.json                  │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/vary/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/node_modules/wrappy/package.json                  │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:29.743Z] │ app/package.json                                      │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:29.743Z] └───────────────────────────────────────────────────────┴──────────┴─────────────────┴─────────┘
+[2026-12-14T17:07:29.743Z] Legend:
+[2026-12-14T17:07:29.743Z] - '-': Not scanned
+[2026-12-14T17:07:29.743Z] - '0': Clean (no security findings detected)
+[2026-12-14T17:07:29.743Z] 
+[2026-12-14T17:07:29.743Z] + scan duy1504/order-service:5-872fab5 trivy-order-service.txt
+[2026-12-14T17:07:29.743Z] + docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --exit-code 0 --no-progress duy1504/order-service:5-872fab5
+[2026-12-14T17:07:30.297Z] 2026-12-14T17:07:30Z	INFO	[vuln] Vulnerability scanning is enabled
+[2026-12-14T17:07:30.297Z] 2026-12-14T17:07:30Z	INFO	[secret] Secret scanning is enabled
+[2026-12-14T17:07:30.297Z] 2026-12-14T17:07:30Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+[2026-12-14T17:07:30.297Z] 2026-12-14T17:07:30Z	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+[2026-12-14T17:07:33.526Z] 2026-12-14T17:07:33Z	INFO	Detected OS	family="alpine" version="3.25.0"
+[2026-12-14T17:07:33.526Z] 2026-12-14T17:07:33Z	WARN	This OS version is not on the EOL list	family="alpine" version="3.25"
+[2026-12-14T17:07:33.527Z] 2026-12-14T17:07:33Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.25" repository="" pkg_num=19
+[2026-12-14T17:07:33.527Z] 2026-12-14T17:07:33Z	INFO	Number of language-specific files	num=1
+[2026-12-14T17:07:33.527Z] 2026-12-14T17:07:33Z	INFO	[node-pkg] Detecting vulnerabilities...
+[2026-12-14T17:07:33.527Z] + cat trivy-order-service.txt
+[2026-12-14T17:07:33.527Z] 
+[2026-12-14T17:07:33.527Z] Report Summary
+[2026-12-14T17:07:33.527Z] 
+[2026-12-14T17:07:33.527Z] ┌───────────────────────────────────────────────────────┬──────────┬─────────────────┬─────────┐
+[2026-12-14T17:07:33.527Z] │                        Target                         │   Type   │ Vulnerabilities │ Secrets │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ duy1504/order-service:5-872fab5 (alpine 3.25.0)       │  alpine  │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/accepts/package.json                 │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/body-parser/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/bytes/package.json                   │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/call-bind-apply-helpers/package.json │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/call-bound/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/content-disposition/package.json     │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/content-type/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/cookie-signature/package.json        │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/cookie/package.json                  │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/debug/package.json                   │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/depd/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/dunder-proto/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/ee-first/package.json                │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/encodeurl/package.json               │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/es-define-property/package.json      │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/es-errors/package.json               │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/es-object-atoms/package.json         │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/escape-html/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/etag/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/express/package.json                 │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/finalhandler/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/forwarded/package.json               │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/fresh/package.json                   │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/function-bind/package.json           │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/get-intrinsic/package.json           │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/get-proto/package.json               │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/gopd/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/has-symbols/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/hasown/package.json                  │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/http-errors/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/iconv-lite/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/inherits/package.json                │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/ipaddr.js/package.json               │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/is-promise/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/math-intrinsics/package.json         │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/media-typer/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/merge-descriptors/package.json       │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/mime-db/package.json                 │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/mime-types/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/ms/package.json                      │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/negotiator/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/object-inspect/package.json          │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/on-finished/package.json             │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/once/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/parseurl/package.json                │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/path-to-regexp/package.json          │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/proxy-addr/package.json              │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/qs/package.json                      │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/range-parser/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/raw-body/package.json                │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/router/package.json                  │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/safer-buffer/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/send/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/serve-static/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/setprototypeof/package.json          │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/side-channel-list/package.json       │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/side-channel-map/package.json        │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/side-channel-weakmap/package.json    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/side-channel/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/statuses/package.json                │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/toidentifier/package.json            │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/type-is/package.json                 │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/unpipe/package.json                  │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/vary/package.json                    │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/node_modules/wrappy/package.json                  │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+[2026-12-14T17:07:33.527Z] │ app/package.json                                      │ node-pkg │        0        │    -    │
+[2026-12-14T17:07:33.527Z] └───────────────────────────────────────────────────────┴──────────┴─────────────────┴─────────┘
+[2026-12-14T17:07:33.527Z] Legend:
+[2026-12-14T17:07:33.527Z] - '-': Not scanned
+[2026-12-14T17:07:33.527Z] - '0': Clean (no security findings detected)
+[2026-12-14T17:07:33.527Z] 
+Post stage
+[Pipeline] archiveArtifacts
+[2026-12-14T17:07:33.563Z] Archiving artifacts
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Push Images)
+[Pipeline] withCredentials
+[2026-12-14T17:07:33.725Z] Masking supported pattern matches of $DOCKER_TOKEN
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:07:34.026Z] + echo ****
+[2026-12-14T17:07:34.026Z] + docker login -u duy1504 --password-stdin
+[2026-12-14T17:07:34.026Z] 
+[2026-12-14T17:07:34.026Z] WARNING! Your credentials are stored unencrypted in '/var/jenkins_home/.docker/config.json'.
+[2026-12-14T17:07:34.026Z] Configure a credential helper to remove this warning. See
+[2026-12-14T17:07:34.026Z] https://docs.docker.com/go/credential-store/
+[2026-12-14T17:07:34.026Z] 
+[2026-12-14T17:07:34.026Z] Login Succeeded
+[2026-12-14T17:07:34.026Z] + docker push duy1504/product-service:5-872fab5
+[2026-12-14T17:07:34.026Z] The push refers to repository [docker.io/duy1504/product-service]
+[2026-12-14T17:07:34.277Z] 227c824495b5: Waiting
+[2026-12-14T17:07:34.277Z] 3657a7aaa0e0: Layer already exists
+[2026-12-14T17:07:34.277Z] 44136fa355b3: Already exists
+[2026-12-14T17:07:34.277Z] c23c46de2911: Waiting
+[2026-12-14T17:07:34.277Z] 916b0eb93fde: Layer already exists
+[2026-12-14T17:07:34.277Z] 487164e95a66: Waiting
+[2026-12-14T17:07:34.277Z] 7b62b8e38bea: Waiting
+[2026-12-14T17:07:34.277Z] 82c33c21c399: Waiting
+[2026-12-14T17:07:34.277Z] 0383d524a5d2: Waiting
+[2026-12-14T17:07:34.277Z] c23c46de2911: Waiting
+[2026-12-14T17:07:34.277Z] 487164e95a66: Layer already exists
+[2026-12-14T17:07:34.277Z] 7b62b8e38bea: Layer already exists
+[2026-12-14T17:07:34.277Z] 227c824495b5: Waiting
+[2026-12-14T17:07:34.829Z] 227c824495b5: Pushed
+[2026-12-14T17:07:34.829Z] c361fcbda759: Waiting
+[2026-12-14T17:07:34.829Z] 7857946a1911: Waiting
+[2026-12-14T17:07:35.080Z] 82c33c21c399: Pushed
+[2026-12-14T17:07:35.080Z] c23c46de2911: Pushed
+[2026-12-14T17:07:35.080Z] c361fcbda759: Waiting
+[2026-12-14T17:07:35.080Z] 0383d524a5d2: Pushed
+[2026-12-14T17:07:35.631Z] 7857946a1911: Pushed
+[2026-12-14T17:07:35.631Z] c361fcbda759: Pushed
+[2026-12-14T17:07:37.493Z] 5-872fab5: digest: sha256:97cb61b2023765913b3309de1218bdda8c9c342d096536736529143f97a144e3 size: 856
+[2026-12-14T17:07:37.493Z] + docker push duy1504/order-service:5-872fab5
+[2026-12-14T17:07:37.493Z] The push refers to repository [docker.io/duy1504/order-service]
+[2026-12-14T17:07:37.493Z] 3657a7aaa0e0: Waiting
+[2026-12-14T17:07:37.493Z] 8980bf676eb5: Waiting
+[2026-12-14T17:07:37.493Z] 44136fa355b3: Waiting
+[2026-12-14T17:07:37.493Z] 916b0eb93fde: Waiting
+[2026-12-14T17:07:37.743Z] 3657a7aaa0e0: Layer already exists
+[2026-12-14T17:07:37.743Z] 8980bf676eb5: Waiting
+[2026-12-14T17:07:37.743Z] 44136fa355b3: Already exists
+[2026-12-14T17:07:37.743Z] 916b0eb93fde: Layer already exists
+[2026-12-14T17:07:37.743Z] df0e0f48c7c9: Waiting
+[2026-12-14T17:07:37.743Z] 527bcd4e533e: Waiting
+[2026-12-14T17:07:37.743Z] 487164e95a66: Layer already exists
+[2026-12-14T17:07:37.743Z] 7b62b8e38bea: Layer already exists
+[2026-12-14T17:07:37.743Z] 3bb742c832b0: Waiting
+[2026-12-14T17:07:38.295Z] bffe1937f869: Waiting
+[2026-12-14T17:07:38.295Z] df0e0f48c7c9: Pushed
+[2026-12-14T17:07:38.295Z] 527bcd4e533e: Pushed
+[2026-12-14T17:07:38.295Z] 5d4edd0cd389: Waiting
+[2026-12-14T17:07:38.295Z] 3bb742c832b0: Pushed
+[2026-12-14T17:07:38.295Z] bffe1937f869: Waiting
+[2026-12-14T17:07:38.295Z] 8980bf676eb5: Pushed
+[2026-12-14T17:07:39.206Z] 5d4edd0cd389: Pushed
+[2026-12-14T17:07:39.206Z] bffe1937f869: Pushed
+[2026-12-14T17:07:41.068Z] 5-872fab5: digest: sha256:da6609c5f236f0da9b84d52b2d557594be4e7817cbd4e029382b81d0e8b416c8 size: 856
+[Pipeline] }
+[Pipeline] // withCredentials
+Post stage
+[Pipeline] sh
+[2026-12-14T17:07:41.420Z] + docker logout
+[2026-12-14T17:07:41.420Z] Removing login credentials for https://index.docker.io/v1/
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to Kubernetes)
+[Pipeline] withCredentials
+[2026-12-14T17:07:41.616Z] Masking supported pattern matches of $INTERNAL_API_KEY
+[Pipeline] {
+[Pipeline] sh
+[2026-12-14T17:07:41.918Z] + kubectl apply -f lab2/cau3/k8s/namespace.yaml
+[2026-12-14T17:07:42.168Z] namespace/demo-app unchanged
+[2026-12-14T17:07:42.168Z] + kubectl apply -f lab2/cau3/k8s/configmap.yaml
+[2026-12-14T17:07:42.420Z] configmap/app-config unchanged
+[2026-12-14T17:07:42.420Z] + kubectl -n demo-app create secret generic app-secret --from-literal=INTERNAL_API_KEY=**** --dry-run=client -o yaml
+[2026-12-14T17:07:42.420Z] + kubectl apply -f -
+[2026-12-14T17:07:42.670Z] secret/app-secret unchanged
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] sh
+[2026-12-14T17:07:42.987Z] + sed s#IMAGE_PLACEHOLDER#duy1504/product-service:5-872fab5# lab2/cau3/k8s/product-service.yaml
+[2026-12-14T17:07:42.987Z] + kubectl apply -f -
+[2026-12-14T17:07:42.987Z] deployment.apps/product-service configured
+[2026-12-14T17:07:43.239Z] service/product-service unchanged
+[2026-12-14T17:07:43.239Z] + sed s#IMAGE_PLACEHOLDER#duy1504/order-service:5-872fab5# lab2/cau3/k8s/order-service.yaml
+[2026-12-14T17:07:43.239Z] + kubectl apply -f -
+[2026-12-14T17:07:43.494Z] deployment.apps/order-service configured
+[2026-12-14T17:07:44.045Z] service/order-service unchanged
+[2026-12-14T17:07:44.045Z] + kubectl -n demo-app annotate deployment/product-service deployment/order-service kubernetes.io/change-cause=Jenkins build 5, image tag 5-872fab5 --overwrite
+[2026-12-14T17:07:44.045Z] deployment.apps/product-service annotated
+[2026-12-14T17:07:44.045Z] deployment.apps/order-service annotated
+[2026-12-14T17:07:44.045Z] + kubectl -n demo-app rollout status deployment/product-service --timeout=180s
+[2026-12-14T17:07:44.296Z] Waiting for deployment "product-service" rollout to finish: 1 out of 2 new replicas have been updated...
+[2026-12-14T17:07:56.397Z] Waiting for deployment "product-service" rollout to finish: 1 out of 2 new replicas have been updated...
+[2026-12-14T17:07:56.397Z] Waiting for deployment "product-service" rollout to finish: 1 out of 2 new replicas have been updated...
+[2026-12-14T17:07:56.397Z] Waiting for deployment "product-service" rollout to finish: 1 old replicas are pending termination...
+[2026-12-14T17:07:56.397Z] Waiting for deployment "product-service" rollout to finish: 1 old replicas are pending termination...
+[2026-12-14T17:08:08.497Z] Waiting for deployment "product-service" rollout to finish: 1 old replicas are pending termination...
+[2026-12-14T17:08:08.497Z] deployment "product-service" successfully rolled out
+[2026-12-14T17:08:08.497Z] + kubectl -n demo-app rollout status deployment/order-service --timeout=180s
+[2026-12-14T17:08:08.497Z] Waiting for deployment "order-service" rollout to finish: 1 old replicas are pending termination...
+[2026-12-14T17:08:10.981Z] Waiting for deployment "order-service" rollout to finish: 1 old replicas are pending termination...
+[2026-12-14T17:08:10.981Z] deployment "order-service" successfully rolled out
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Smoke Test)
+[Pipeline] sh
+[2026-12-14T17:08:11.447Z] + kubectl get nodes -o jsonpath={.items[0].status.addresses[?(@.type=="InternalIP")].address}
+[2026-12-14T17:08:11.447Z] + NODE_IP=172.31.16.158
+[2026-12-14T17:08:11.447Z] + bash lab2/cau3/scripts/smoke-test.sh http://172.31.16.158:30080 5-872fab5
+[2026-12-14T17:08:11.447Z] PASS  GET /health -> 200 {"status":"ok","service":"order-service","version":"5-872fab5"}
+[2026-12-14T17:08:11.447Z] PASS  phiên bản đang chạy là 5-872fab5
+[2026-12-14T17:08:12.359Z] PASS  POST /orders p1 x2 -> 201 {"id":"d34897d5-d56e-4403-83a0-cf502da2b756","productId":"p1","productName":"Bàn phím cơ","quantity":2,"unitPrice":850000,"total":1700000,"createdAt":"2026-12-14T17:08:12.144Z","servedBy":"5-872fab5"}
+[2026-12-14T17:08:12.910Z] PASS  POST /orders sản phẩm không tồn tại -> 404
+[2026-12-14T17:08:12.910Z] SMOKE TEST: THÀNH CÔNG
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] sh
+[2026-12-14T17:08:13.300Z] + kubectl -n demo-app get deploy,pods,svc -o wide
+[2026-12-14T17:08:13.300Z] NAME                              READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS        IMAGES                              SELECTOR
+[2026-12-14T17:08:13.300Z] deployment.apps/order-service     2/2     2            2           44m   order-service     duy1504/order-service:5-872fab5     app=order-service
+[2026-12-14T17:08:13.300Z] deployment.apps/product-service   2/2     2            2           44m   product-service   duy1504/product-service:5-872fab5   app=product-service
+[2026-12-14T17:08:13.300Z] 
+[2026-12-14T17:08:13.300Z] NAME                                   READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+[2026-12-14T17:08:13.300Z] pod/order-service-6fc89854df-pxlmj     1/1     Running   0          16s   10.42.0.17   ip-172-31-16-158   <none>           <none>
+[2026-12-14T17:08:13.300Z] pod/order-service-6fc89854df-tkb8v     1/1     Running   0          30s   10.42.0.15   ip-172-31-16-158   <none>           <none>
+[2026-12-14T17:08:13.300Z] pod/product-service-6dc446d967-psfxs   1/1     Running   0          30s   10.42.0.14   ip-172-31-16-158   <none>           <none>
+[2026-12-14T17:08:13.300Z] pod/product-service-6dc446d967-wjgjm   1/1     Running   0          18s   10.42.0.16   ip-172-31-16-158   <none>           <none>
+[2026-12-14T17:08:13.300Z] 
+[2026-12-14T17:08:13.300Z] NAME                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+[2026-12-14T17:08:13.300Z] service/order-service     NodePort    10.43.205.242   <none>        3002:30080/TCP   44m   app=order-service
+[2026-12-14T17:08:13.300Z] service/product-service   ClusterIP   10.43.247.191   <none>        3001/TCP         44m   app=product-service
+[Pipeline] sh
+[2026-12-14T17:08:13.591Z] + docker image rm duy1504/product-service:5-872fab5 duy1504/order-service:5-872fab5
+[2026-12-14T17:08:13.591Z] Untagged: duy1504/product-service:5-872fab5
+[2026-12-14T17:08:13.591Z] Deleted: sha256:97cb61b2023765913b3309de1218bdda8c9c342d096536736529143f97a144e3
+[2026-12-14T17:08:13.591Z] Untagged: duy1504/order-service:5-872fab5
+[2026-12-14T17:08:13.591Z] Deleted: sha256:da6609c5f236f0da9b84d52b2d557594be4e7817cbd4e029382b81d0e8b416c8
+[Pipeline] echo
+[2026-12-14T17:08:13.639Z] Triển khai thành công phiên bản 5-872fab5
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

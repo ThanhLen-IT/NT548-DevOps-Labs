@@ -1,8 +1,8 @@
 # Lab 2 – Câu 3: CI/CD microservices với Jenkins, Docker, Kubernetes và SonarQube
 
-Người phụ trách: Phan Văn Duy – 24520396 (Người 4, nhóm 2, lớp NT548.R11). Kế hoạch chi tiết: [KE_HOACH.md](KE_HOACH.md). Thao tác từng bước kèm chỗ chụp ảnh: [HUONG_DAN_THUC_HIEN.md](HUONG_DAN_THUC_HIEN.md).
+Người phụ trách: Phan Văn Duy – 24520396 (Người 4, nhóm 2, lớp NT548.R11).
 
-> **Trạng thái (12/12/2026):** pipeline đã chạy đủ 9 stage trong môi trường diễn tập trên máy cá nhân (mục 9). **Chưa chạy trên AWS**, chưa push Docker Hub, chưa nhận webhook GitHub.
+> **Trạng thái (15/12/2026):** pipeline đã chạy đủ 9 stage trên AWS, tự kích hoạt bằng webhook GitHub, push image lên Docker Hub và deploy lên k3s. Kết quả ở mục 9, ảnh và log ở [evidence/](evidence/README.md). Hạ tầng AWS đã được xóa nên các địa chỉ trong minh chứng không còn truy cập được.
 
 ## 1. Tổng quan
 
@@ -230,7 +230,7 @@ curl http://<PublicIP>:30080/health
 curl -X POST http://<PublicIP>:30080/orders -H 'Content-Type: application/json' -d '{"productId":"p1","quantity":1}'
 ```
 
-Thử cập nhật phiên bản: sửa mã, commit, push → webhook chạy pipeline → `/health` trả `version` bằng tag mới. Các kịch bản kiểm thử (TC1–TC7) ở [KE_HOACH.md](KE_HOACH.md), mục Giai đoạn 4.
+Thử cập nhật phiên bản: sửa mã, commit, push → webhook chạy pipeline → `/health` trả `version` bằng tag mới.
 
 ### Lỗi thường gặp
 
@@ -242,13 +242,27 @@ Thử cập nhật phiên bản: sửa mã, commit, push → webhook chạy pipe
 | `docker compose up` báo trùng dải mạng `172.30.0.0/24` | Đổi `subnet`, `ipv4_address` trong `docker-compose.ci.yml` và sửa lại *Allowed addresses* cho khớp |
 | `kubectl` báo connection refused trong Jenkins | Kiểm tra `/opt/ci/kube/config` trỏ IP private và được mount vào container |
 | Pod `ImagePullBackOff` | Repo Docker Hub đang private hoặc sai `DOCKERHUB_USER` |
+| Stage SonarQube Analysis báo `Invalid tool ID` | Jenkins không tải được SonarScanner; dùng bản cài sẵn trong image như 6.2 bước 5 |
+| `docker compose ... --build` báo `Error getting update center json` | Lỗi tạm thời khi tải danh mục plugin Jenkins; chạy lại lệnh |
 | Smoke test báo sai phiên bản | Pod cũ chưa thay xong; xem `kubectl -n demo-app get pods` và log rollout |
 
 ## 9. Kết quả
 
-### 9.1. Trên AWS
+### 9.1. Trên AWS (14–15/12/2026)
 
-Chưa có. Chỉ ghi khi đã chạy thật, kèm ảnh/log trong [evidence/](evidence/README.md).
+EC2 `t3.large`, vùng `us-east-1`, tài khoản AWS Academy Learner Lab.
+
+| Build | Cách kích hoạt | Image tag | Kết quả quan sát | Log |
+| --- | --- | --- | --- | --- |
+| 2 | Bấm *Build Now* | `2-7ab0d6f` | 9 stage thành công, khoảng 2 phút 35 giây; đơn `p1` × 2 có tổng tiền 1 700 000 | [pipeline_first_run.log](evidence/logs/pipeline_first_run.log) |
+| 3 | Webhook GitHub, sau khi thêm sản phẩm `p4` | `3-c64c26c` | 9 stage thành công; `/health` đổi sang phiên bản mới, đặt được `p4` | [pipeline_update.log](evidence/logs/pipeline_update.log) |
+| 4 | Webhook GitHub, test cố ý sửa sai | không tạo image | 1/21 test của `order-service` thất bại; dừng ở stage Test, các stage sau bị bỏ qua, ứng dụng giữ bản `3-c64c26c` | [pipeline_fail.log](evidence/logs/pipeline_fail.log) |
+| 5 | Webhook GitHub, sau `git revert` | `5-872fab5` | 9 stage thành công | [pipeline_after_revert.log](evidence/logs/pipeline_after_revert.log) |
+
+- SonarQube (build 2): Quality Gate *Passed*, 0 issue, coverage 100%, trùng lặp 0,0% trên 175 dòng mã. Build 3 và 5 cũng đạt Quality Gate.
+- Trivy: 0 lỗ hổng HIGH/CRITICAL ở cả hai image của build 2, 3 và 5.
+- Image: [duy1504/product-service](https://hub.docker.com/r/duy1504/product-service/tags), [duy1504/order-service](https://hub.docker.com/r/duy1504/order-service/tags).
+- Quality Gate không đạt và rollback khi deploy lỗi chỉ được thử trên máy cá nhân (mục 9.2), chưa xảy ra trên AWS.
 
 ### 9.2. Trên máy cá nhân (12/12/2026)
 
