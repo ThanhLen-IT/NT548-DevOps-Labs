@@ -1,0 +1,22 @@
+# ServiceMonitor cho Prometheus Operator.
+# - label "release: monitoring" khop serviceMonitorSelector cua Prometheus (values.yaml cua TV1)
+# - selector chon cac Service co label app.kubernetes.io/part-of=lab3-microservices
+# - port "http" la TEN port da dat trong Service (khong phai so 8080)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: lab3-microservices
+  namespace: demo-app
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - demo-app
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: lab3-microservices
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
