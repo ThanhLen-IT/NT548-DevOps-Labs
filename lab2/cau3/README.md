@@ -259,6 +259,8 @@ EC2 `t3.large`, vùng `us-east-1`, tài khoản AWS Academy Learner Lab.
 | 4 | Webhook GitHub, test cố ý sửa sai | không tạo image | 1/21 test của `order-service` thất bại; dừng ở stage Test, các stage sau bị bỏ qua, ứng dụng giữ bản `3-c64c26c` | [pipeline_fail.log](evidence/logs/pipeline_fail.log) |
 | 5 | Webhook GitHub, sau `git revert` | `5-872fab5` | 9 stage thành công | [pipeline_after_revert.log](evidence/logs/pipeline_after_revert.log) |
 
+Phần sau dấu gạch ngang trong tag là mã commit tại thời điểm build. Sau đó lời mô tả của các commit trên nhánh được chỉnh sửa, nội dung mã nguồn giữ nguyên, nên mã commit trên GitHub hiện tại tương ứng như sau: `7ab0d6f` → `df3fe65`, `c64c26c` → `f14a10d`, `3ba0fc8` → `5fae7ab`, `872fab5` → `c64fccd`.
+
 - SonarQube (build 2): Quality Gate *Passed*, 0 issue, coverage 100%, trùng lặp 0,0% trên 175 dòng mã. Build 3 và 5 cũng đạt Quality Gate.
 - Trivy: 0 lỗ hổng HIGH/CRITICAL ở cả hai image của build 2, 3 và 5.
 - Image: [duy1504/product-service](https://hub.docker.com/r/duy1504/product-service/tags), [duy1504/order-service](https://hub.docker.com/r/duy1504/order-service/tags).
