@@ -1,0 +1,7 @@
+# Values bổ sung cho release monitoring của TV1. Không sửa lab3/monitoring/values.yaml:
+# scripts/Apply-Alerting.ps1 chạy helm upgrade với values.yaml của TV1 và file này.
+# Secret alertmanager-lab3 phải có trước, nếu không Alertmanager không nạp được cấu hình.
+alertmanager:
+  alertmanagerSpec:
+    useExistingSecret: true
+    configSecret: alertmanager-lab3

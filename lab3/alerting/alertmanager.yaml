@@ -1,0 +1,42 @@
+# Cấu hình Alertmanager, KHÔNG chứa bí mật. scripts/Apply-Alerting.ps1 thay các giá trị
+# __...__ bằng nội dung .env rồi lưu cùng webhook Slack và mật khẩu SMTP vào Secret alertmanager-lab3.
+# Prometheus Operator mount Secret vào /etc/alertmanager/config; Alertmanager đọc webhook
+# và mật khẩu qua các trường *_file nên hai giá trị này không nằm trong nội dung cấu hình.
+global:
+  resolve_timeout: 5m
+  slack_api_url_file: /etc/alertmanager/config/slack_webhook_url
+  smtp_smarthost: "__SMTP_SMARTHOST__"
+  smtp_from: "__SMTP_FROM__"
+  smtp_auth_username: "__SMTP_USERNAME__"
+  smtp_auth_password_file: /etc/alertmanager/config/smtp_password
+  smtp_require_tls: __SMTP_REQUIRE_TLS__
+
+route:
+  # Cảnh báo mặc định của chart vẫn hiện trên giao diện nhưng không gửi đi
+  receiver: "null"
+  group_by: [alertname, namespace]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+  routes:
+    - receiver: slack-and-email
+      matchers:
+        - lab = "lab3"
+
+receivers:
+  - name: "null"
+  - name: slack-and-email
+    slack_configs:
+      - send_resolved: true
+        color: '{{ if eq .Status "firing" }}danger{{ else }}good{{ end }}'
+        title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+        text: |-
+          {{ range .Alerts }}*{{ .Annotations.summary }}*
+          {{ .Annotations.description }}
+          Trạng thái: {{ .Status }} | Bắt đầu: {{ .StartsAt.Format "02/01/2006 15:04:05 MST" }}
+          {{ end }}
+    email_configs:
+      - to: "__EMAIL_TO__"
+        send_resolved: true
+        headers:
+          Subject: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} - NT548 Lab 3'

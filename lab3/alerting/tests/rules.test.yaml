@@ -1,0 +1,79 @@
+# Test ba rule bằng promtool với dữ liệu giả, chạy qua scripts/Test-Alerting.ps1.
+# Nhãn của series giống dữ liệu thật: ServiceMonitor gắn namespace, service, pod;
+# ứng dụng của TV2 ghi method, path, status.
+rule_files: [.build/rules.yml]
+evaluation_interval: 30s
+tests:
+  - name: Lab3AppDown chỉ báo Deployment mất hết Pod trong demo-app
+    interval: 30s
+    input_series:
+      - series: 'kube_deployment_status_replicas_available{namespace="demo-app", deployment="order-service"}'
+        values: "1x3 0x10 1x5"
+      - series: 'kube_deployment_status_replicas_available{namespace="demo-app", deployment="product-service"}'
+        values: "2x20"
+      - series: 'kube_deployment_status_replicas_available{namespace="khac", deployment="web"}'
+        values: "0x20"
+    alert_rule_test:
+      - { eval_time: 2m, alertname: Lab3AppDown, exp_alerts: [] } # pending, chưa đủ 1 phút
+      - eval_time: 4m
+        alertname: Lab3AppDown
+        exp_alerts:
+          - exp_labels: { severity: critical, lab: lab3, namespace: demo-app, deployment: order-service }
+            exp_annotations:
+              summary: "order-service ngừng phục vụ"
+              description: "Deployment demo-app/order-service không có Pod nào sẵn sàng trong hơn 1 phút."
+      - { eval_time: 9m, alertname: Lab3AppDown, exp_alerts: [] } # đã phục hồi
+
+  - name: Lab3AppHighErrorRate cộng mọi Pod của một Service, không tính 4xx
+    interval: 30s
+    input_series:
+      # api-gateway, 2 Pod: mỗi Pod 15 request/30 s, trong đó 5 lỗi 500 -> 10/30 = 33% lỗi 5xx
+      - series: 'http_requests_total{namespace="demo-app", service="api-gateway", pod="gw-a", method="GET", path="/api/products", status="200"}'
+        values: "0+10x20"
+      - series: 'http_requests_total{namespace="demo-app", service="api-gateway", pod="gw-a", method="GET", path="/api/error", status="500"}'
+        values: "0+5x20"
+      - series: 'http_requests_total{namespace="demo-app", service="api-gateway", pod="gw-b", method="GET", path="/api/products", status="200"}'
+        values: "0+10x20"
+      - series: 'http_requests_total{namespace="demo-app", service="api-gateway", pod="gw-b", method="GET", path="/api/error", status="500"}'
+        values: "0+5x20"
+      # product-service: chỉ có 404, không phải lỗi máy chủ nên không báo
+      - series: 'http_requests_total{namespace="demo-app", service="product-service", pod="ps-a", method="GET", path="/products/{id}", status="404"}'
+        values: "0+20x20"
+      - series: 'http_requests_total{namespace="demo-app", service="product-service", pod="ps-a", method="GET", path="/products", status="200"}'
+        values: "0+20x20"
+      # order-service: 5% lỗi 502, dưới ngưỡng 10%
+      - series: 'http_requests_total{namespace="demo-app", service="order-service", pod="os-a", method="POST", path="/orders", status="201"}'
+        values: "0+19x20"
+      - series: 'http_requests_total{namespace="demo-app", service="order-service", pod="os-a", method="POST", path="/orders", status="502"}'
+        values: "0+1x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: Lab3AppHighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: warning, lab: lab3, namespace: demo-app, service: api-gateway }
+            exp_annotations:
+              summary: "api-gateway có tỷ lệ lỗi HTTP 5xx cao"
+              description: "33.33% request tới demo-app/api-gateway trả về 5xx (ngưỡng 10%, kéo dài hơn 1 phút)."
+
+  - name: Lab3NodeCPUHigh tính trung bình các nhân
+    interval: 30s
+    input_series: # node-a: idle 10% và 10% -> dùng 90%; node-b: idle 0% và 100% -> dùng 50%
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="node-a", cpu="0", mode="idle"}'
+        values: "0+3x20"
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="node-a", cpu="1", mode="idle"}'
+        values: "0+3x20"
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="node-a", cpu="0", mode="user"}'
+        values: "0+27x20"
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="node-b", cpu="0", mode="idle"}'
+        values: "0+0x20"
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="node-b", cpu="1", mode="idle"}'
+        values: "0+30x20"
+    alert_rule_test:
+      - { eval_time: 1m, alertname: Lab3NodeCPUHigh, exp_alerts: [] } # pending, chưa đủ 2 phút
+      - eval_time: 6m
+        alertname: Lab3NodeCPUHigh
+        exp_alerts:
+          - exp_labels: { severity: warning, lab: lab3, instance: node-a }
+            exp_annotations:
+              summary: "Node node-a dùng CPU cao"
+              description: "CPU của node node-a đang ở mức 90.0% (ngưỡng 80%, kéo dài hơn 2 phút)."

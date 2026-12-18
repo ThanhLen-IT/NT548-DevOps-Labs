@@ -1,0 +1,101 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261217000334
+Username: LAPTOP-4D82DKKF\ZenBook
+RunAs User: LAPTOP-4D82DKKF\ZenBook
+Configuration Name: 
+Machine: LAPTOP-4D82DKKF (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 31312
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is .\lab3\alerting\evidence\logs\cau4_thuc_hien.log
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Test-Alerting.ps1
+== 1/3 promtool check rules ==
+
+== 2/3 promtool test rules ==
+
+== 3/3 amtool check-config ==
+
+Đạt cả ba bước kiểm tra.
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Apply-Alerting.ps1
+== 1/5 Đọc .env ==
+== 2/5 Tạo Secret alertmanager-lab3 ==
+
+== 3/5 Áp dụng PrometheusRule ==
+
+== 4/5 Cấu hình Alertmanager dùng Secret (helm upgrade release monitoring) ==
+
+== 5/5 Chờ Prometheus nạp rule và Alertmanager nạp cấu hình (tối đa 4 phút) ==
+
+
+Rule                 State    Active
+----                 -----    ------
+Lab3AppDown          inactive      0
+Lab3AppHighErrorRate inactive      0
+Lab3NodeCPUHigh      inactive      0
+
+
+Xong. Thử kênh thông báo: .\lab3\alerting\scripts\Send-TestAlert.ps1
+PS C:\Teo\NT548-DevOps-Labs> kubectl @labKubectl -n monitoring get prometheusrule lab3-alert-rules --show-labels
+
+PS C:\Teo\NT548-DevOps-Labs> kubectl @labKubectl -n monitoring describe secret alertmanager-lab3
+
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Send-TestAlert.ps1
+
+Đã gửi trạng thái firing. Slack và Email nhận tin [FIRING] sau khoảng 10 giây.
+Kiểm tra số tin đã gửi: .\lab3\alerting\scripts\Get-AlertStatus.ps1
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Send-TestAlert.ps1 -Resolve
+
+Đã gửi trạng thái resolved. Slack và Email nhận tin [RESOLVED] sau khoảng 1 phút.
+Kiểm tra số tin đã gửi: .\lab3\alerting\scripts\Get-AlertStatus.ps1
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Get-AlertStatus.ps1
+== 00:15:25 Prometheus: trạng thái rule ==
+
+Rule                 State    Active
+----                 -----    ------
+Lab3AppDown          inactive      0
+Lab3AppHighErrorRate inactive      0
+Lab3NodeCPUHigh      inactive      0
+
+
+== Alertmanager: cảnh báo lab=lab3 đang hoạt động ==
+(không có)
+== Alertmanager: số lần gọi Slack, SMTP từ khi Pod khởi động ==
+slack  thành công 2, lỗi 0
+email  thành công 2, lỗi 0
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Start-Scenario.ps1 AppDown
+
+
+Đã đưa order-service về 0 Pod. Lab3AppDown chuyển sang Firing sau khoảng 1,5–2 phút.
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Start-Scenario.ps1 AppDown -Stop
+
+
+
+Đã phục hồi order-service về 1 Pod. Cảnh báo hết sau khoảng 1 phút.
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Start-Scenario.ps1 ErrorRate
+
+
+Đang tạo khoảng 50% lỗi 5xx tới api-gateway (tự dừng sau 15 phút).
+Lab3AppHighErrorRate chuyển sang Firing sau khoảng 2–3 phút.
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Start-Scenario.ps1 ErrorRate -Stop
+
+Đã dừng. Cảnh báo hết sau khoảng 2–3 phút, khi cửa sổ 2 phút không còn lỗi.
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Start-Scenario.ps1 NodeCpu
+
+Đang chạy tải CPU (tự dừng sau 10 phút). Lab3NodeCPUHigh chuyển sang Firing sau khoảng 3–4 phút.
+PS C:\Teo\NT548-DevOps-Labs> .\lab3\alerting\scripts\Start-Scenario.ps1 NodeCpu -Stop
+
+Đã dừng tải CPU. Cảnh báo hết sau khoảng 2 phút.
+PS C:\Teo\NT548-DevOps-Labs> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261217004837
+**********************

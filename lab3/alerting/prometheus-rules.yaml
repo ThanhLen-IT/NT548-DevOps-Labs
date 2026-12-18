@@ -1,0 +1,55 @@
+# Ba cảnh báo của Lab 3 Câu 4 (TV3). Áp dụng bằng scripts/Apply-Alerting.ps1.
+# Nhãn release: monitoring khớp ruleSelector của Prometheus trong lab3/monitoring/values.yaml.
+# Nhãn lab: lab3 để Alertmanager chỉ gửi Slack và Email cho ba cảnh báo này.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab3-alert-rules
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: lab3.application
+      rules:
+        # Deployment trong demo-app không còn Pod nào sẵn sàng (metric của kube-state-metrics)
+        - alert: Lab3AppDown
+          expr: kube_deployment_status_replicas_available{namespace="demo-app"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            lab: lab3
+          annotations:
+            summary: "{{ $labels.deployment }} ngừng phục vụ"
+            description: "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} không có Pod nào sẵn sàng trong hơn 1 phút."
+
+        # Tỷ lệ phản hồi 5xx trên tổng request của từng dịch vụ.
+        # Nhãn service do ServiceMonitor gắn (trùng tên Service), status do ứng dụng ghi.
+        - alert: Lab3AppHighErrorRate
+          expr: |
+            sum by (namespace, service) (rate(http_requests_total{namespace="demo-app", status=~"5.."}[2m]))
+              /
+            sum by (namespace, service) (rate(http_requests_total{namespace="demo-app"}[2m]))
+              > 0.10
+          for: 1m
+          labels:
+            severity: warning
+            lab: lab3
+          annotations:
+            summary: "{{ $labels.service }} có tỷ lệ lỗi HTTP 5xx cao"
+            description: "{{ $value | humanizePercentage }} request tới {{ $labels.namespace }}/{{ $labels.service }} trả về 5xx (ngưỡng 10%, kéo dài hơn 1 phút)."
+
+    - name: lab3.node
+      rules:
+        # CPU đã dùng = 100% trừ phần idle, trung bình trên mọi nhân của node (metric của Node Exporter)
+        - alert: Lab3NodeCPUHigh
+          expr: |
+            100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])))
+              > 80
+          for: 2m
+          labels:
+            severity: warning
+            lab: lab3
+          annotations:
+            summary: "Node {{ $labels.instance }} dùng CPU cao"
+            description: "CPU của node {{ $labels.instance }} đang ở mức {{ $value | printf \"%.1f\" }}% (ngưỡng 80%, kéo dài hơn 2 phút)."
