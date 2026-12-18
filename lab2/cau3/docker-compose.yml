@@ -1,0 +1,35 @@
+# Chạy 2 microservice cục bộ bằng Docker (từ thư mục lab2/cau3):
+#   docker compose up -d --build
+#   bash scripts/smoke-test.sh http://localhost:3002
+#   docker compose down
+# Biến tùy chọn: DOCKERHUB_USER, IMAGE_TAG, APP_VERSION, INTERNAL_API_KEY (đặt trong .env, không commit).
+name: nt548-lab2-cau3
+
+services:
+  product-service:
+    build:
+      context: ./app/product-service
+      args:
+        APP_VERSION: ${APP_VERSION:-local}
+    image: ${DOCKERHUB_USER:-local}/product-service:${IMAGE_TAG:-local}
+    environment:
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local-dev-key}
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: ./app/order-service
+      args:
+        APP_VERSION: ${APP_VERSION:-local}
+    image: ${DOCKERHUB_USER:-local}/order-service:${IMAGE_TAG:-local}
+    environment:
+      PRODUCT_SERVICE_URL: http://product-service:3001
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local-dev-key}
+    ports:
+      - "3002:3002"
+    depends_on:
+      product-service:
+        condition: service_healthy
+    restart: unless-stopped

@@ -1,0 +1,416 @@
+Started by user admin
+Checking out git file:///repo into /var/jenkins_home/workspace/nt548-lab2-cau3@script/0c87f91036fec2cc7f3a9d5c2e54b48a8f62a5e21c1e5b96104596ba077d644b to read lab2/cau3/Jenkinsfile
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/nt548-lab2-cau3@script/0c87f91036fec2cc7f3a9d5c2e54b48a8f62a5e21c1e5b96104596ba077d644b/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url file:///repo # timeout=10
+Fetching upstream changes from file:///repo
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/lab2-cau3^{commit} # timeout=10
+Checking out Revision 1ffb5b146c5e08d481209a90649b0b6210d13ce7 (refs/remotes/origin/lab2-cau3)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 1ffb5b146c5e08d481209a90649b0b6210d13ce7 # timeout=10
+Commit message: "tc4"
+ > git rev-list --no-walk d6fe0a2414efa5ca1ff53194846746738d083cc4 # timeout=10
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/nt548-lab2-cau3
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] timeout
+[2026-12-12T08:58:30.395Z] Timeout set to expire in 30 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+[2026-12-12T08:58:30.489Z] The recommended git tool is: NONE
+[2026-12-12T08:58:30.489Z] No credentials specified
+[2026-12-12T08:58:30.489Z]  > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/nt548-lab2-cau3/.git # timeout=10
+[2026-12-12T08:58:30.492Z] Fetching changes from the remote Git repository
+[2026-12-12T08:58:30.493Z]  > git config remote.origin.url file:///repo # timeout=10
+[2026-12-12T08:58:30.497Z] Fetching upstream changes from file:///repo
+[2026-12-12T08:58:30.497Z]  > git --version # timeout=10
+[2026-12-12T08:58:30.500Z]  > git --version # 'git version 2.47.3'
+[2026-12-12T08:58:30.500Z]  > git fetch --tags --force --progress -- file:///repo +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-12-12T08:58:30.964Z]  > git rev-parse refs/remotes/origin/lab2-cau3^{commit} # timeout=10
+[2026-12-12T08:58:30.968Z] Checking out Revision 1ffb5b146c5e08d481209a90649b0b6210d13ce7 (refs/remotes/origin/lab2-cau3)
+[2026-12-12T08:58:30.968Z]  > git config core.sparsecheckout # timeout=10
+[2026-12-12T08:58:30.972Z]  > git checkout -f 1ffb5b146c5e08d481209a90649b0b6210d13ce7 # timeout=10
+[2026-12-12T08:58:30.982Z] Commit message: "tc4"
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
+[2026-12-12T08:58:31.329Z] + git rev-parse --short=7 HEAD
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] echo
+[2026-12-12T08:58:31.495Z] Image tag: 7-1ffb5b1
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+[2026-12-12T08:58:31.639Z] Running in /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/product-service
+[Pipeline] {
+[Pipeline] sh
+[2026-12-12T08:58:31.938Z] + npm ci --no-audit --no-fund
+[2026-12-12T08:58:32.489Z] 
+[2026-12-12T08:58:32.489Z] added 65 packages in 488ms
+[Pipeline] sh
+[2026-12-12T08:58:32.789Z] + npm test
+[2026-12-12T08:58:32.789Z] 
+[2026-12-12T08:58:32.789Z] > product-service@1.0.0 pretest
+[2026-12-12T08:58:32.789Z] > node -e "require('node:fs').mkdirSync('coverage', { recursive: true })"
+[2026-12-12T08:58:32.789Z] 
+[2026-12-12T08:58:32.789Z] 
+[2026-12-12T08:58:32.789Z] > product-service@1.0.0 test
+[2026-12-12T08:58:32.789Z] > node --test --experimental-test-coverage --test-coverage-include=src/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info
+[2026-12-12T08:58:32.789Z] 
+[2026-12-12T08:58:33.040Z] ▶ product-service không bật API key
+[2026-12-12T08:58:33.040Z]   ✔ GET /health trả về trạng thái và phiên bản (47.841234ms)
+[2026-12-12T08:58:33.040Z]   ✔ GET /products trả về danh sách sản phẩm (8.045211ms)
+[2026-12-12T08:58:33.040Z]   ✔ GET /products/:id trả về đúng sản phẩm (2.034028ms)
+[2026-12-12T08:58:33.040Z]   ✔ GET /products/:id trả 404 khi không tồn tại (1.829755ms)
+[2026-12-12T08:58:33.040Z]   ✔ route không tồn tại trả 404 (1.988338ms)
+[2026-12-12T08:58:33.040Z]   ✔ không lộ header x-powered-by (1.599611ms)
+[2026-12-12T08:58:33.040Z] ✔ product-service không bật API key (72.751224ms)
+[2026-12-12T08:58:33.040Z] ▶ product-service bật API key
+[2026-12-12T08:58:33.040Z]   ✔ /health không cần API key (5.639761ms)
+[2026-12-12T08:58:33.040Z]   ✔ /products từ chối khi thiếu API key (2.287644ms)
+[2026-12-12T08:58:33.040Z]   ✔ /products từ chối khi sai API key (3.220599ms)
+[2026-12-12T08:58:33.040Z]   ✔ /products chấp nhận API key đúng (2.117139ms)
+[2026-12-12T08:58:33.040Z] ✔ product-service bật API key (15.179653ms)
+[2026-12-12T08:58:33.040Z] ℹ tests 10
+[2026-12-12T08:58:33.040Z] ℹ suites 2
+[2026-12-12T08:58:33.040Z] ℹ pass 10
+[2026-12-12T08:58:33.040Z] ℹ fail 0
+[2026-12-12T08:58:33.040Z] ℹ cancelled 0
+[2026-12-12T08:58:33.040Z] ℹ skipped 0
+[2026-12-12T08:58:33.040Z] ℹ todo 0
+[2026-12-12T08:58:33.040Z] ℹ duration_ms 245.004315
+[2026-12-12T08:58:33.040Z] ℹ start of coverage report
+[2026-12-12T08:58:33.040Z] ℹ -------------------------------------------------------------
+[2026-12-12T08:58:33.040Z] ℹ file         | line % | branch % | funcs % | uncovered lines
+[2026-12-12T08:58:33.040Z] ℹ -------------------------------------------------------------
+[2026-12-12T08:58:33.040Z] ℹ src          |        |          |         | 
+[2026-12-12T08:58:33.040Z] ℹ  app.js      | 100.00 |   100.00 |  100.00 | 
+[2026-12-12T08:58:33.040Z] ℹ  products.js | 100.00 |   100.00 |  100.00 | 
+[2026-12-12T08:58:33.040Z] ℹ -------------------------------------------------------------
+[2026-12-12T08:58:33.040Z] ℹ all files    | 100.00 |   100.00 |  100.00 | 
+[2026-12-12T08:58:33.040Z] ℹ -------------------------------------------------------------
+[2026-12-12T08:58:33.040Z] ℹ end of coverage report
+[Pipeline] sh
+[2026-12-12T08:58:33.331Z] + sed -i s#^SF:#SF:app/product-service/# coverage/lcov.info
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+[2026-12-12T08:58:33.401Z] Running in /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/order-service
+[Pipeline] {
+[Pipeline] sh
+[2026-12-12T08:58:33.689Z] + npm ci --no-audit --no-fund
+[2026-12-12T08:58:34.240Z] 
+[2026-12-12T08:58:34.240Z] added 65 packages in 483ms
+[Pipeline] sh
+[2026-12-12T08:58:34.530Z] + npm test
+[2026-12-12T08:58:34.530Z] 
+[2026-12-12T08:58:34.530Z] > order-service@1.0.0 pretest
+[2026-12-12T08:58:34.530Z] > node -e "require('node:fs').mkdirSync('coverage', { recursive: true })"
+[2026-12-12T08:58:34.530Z] 
+[2026-12-12T08:58:34.530Z] 
+[2026-12-12T08:58:34.530Z] > order-service@1.0.0 test
+[2026-12-12T08:58:34.530Z] > node --test --experimental-test-coverage --test-coverage-include=src/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info
+[2026-12-12T08:58:34.530Z] 
+[2026-12-12T08:58:34.780Z] ▶ validateOrder
+[2026-12-12T08:58:34.781Z]   ✔ chấp nhận đơn hợp lệ (0.948103ms)
+[2026-12-12T08:58:34.781Z]   ✔ từ chối productId rỗng hoặc sai kiểu (0.321614ms)
+[2026-12-12T08:58:34.781Z]   ✔ từ chối quantity không hợp lệ (0.233124ms)
+[2026-12-12T08:58:34.781Z] ✔ validateOrder (3.412448ms)
+[2026-12-12T08:58:34.781Z] ▶ createApp
+[2026-12-12T08:58:34.781Z]   ✔ bắt buộc truyền productClient (0.865504ms)
+[2026-12-12T08:58:34.781Z] ✔ createApp (1.000445ms)
+[2026-12-12T08:58:34.781Z] ▶ order-service HTTP API
+[2026-12-12T08:58:34.781Z]   ✔ GET /health trả về trạng thái và phiên bản (59.438943ms)
+[2026-12-12T08:58:34.781Z]   ✔ POST /orders tạo đơn và tính tổng tiền (15.307371ms)
+[2026-12-12T08:58:34.781Z]   ✔ POST /orders trả 400 khi dữ liệu sai (3.019118ms)
+[2026-12-12T08:58:34.781Z]   ✔ POST /orders trả 400 khi JSON hỏng (5.350764ms)
+[2026-12-12T08:58:34.781Z]   ✔ POST /orders trả 404 khi sản phẩm không tồn tại (3.054556ms)
+[2026-12-12T08:58:34.781Z]   ✔ POST /orders trả 409 khi hết hàng (2.786702ms)
+[2026-12-12T08:58:34.781Z]   ✔ POST /orders trả 503 khi product-service không phản hồi (2.432094ms)
+[2026-12-12T08:58:34.781Z]   ✔ lỗi không mong muốn trả 500 (3.028271ms)
+[2026-12-12T08:58:34.781Z]   ✔ route không tồn tại trả 404 (2.326973ms)
+[2026-12-12T08:58:34.781Z] ✔ order-service HTTP API (107.132855ms)
+[2026-12-12T08:58:35.332Z] ▶ createProductClient
+[2026-12-12T08:58:35.332Z]   ✔ bắt buộc có baseUrl (1.124005ms)
+[2026-12-12T08:58:35.332Z]   ✔ lấy sản phẩm và gửi kèm API key (58.119328ms)
+[2026-12-12T08:58:35.332Z]   ✔ không gửi header khi không có API key (3.811988ms)
+[2026-12-12T08:58:35.332Z]   ✔ mã hóa id trong URL (1.897289ms)
+[2026-12-12T08:58:35.332Z]   ✔ trả null khi sản phẩm không tồn tại (1.410985ms)
+[2026-12-12T08:58:35.332Z]   ✔ ném ProductServiceError khi product-service trả 5xx (1.709515ms)
+[2026-12-12T08:58:35.332Z]   ✔ ném ProductServiceError khi quá thời gian chờ (103.557981ms)
+[2026-12-12T08:58:35.332Z]   ✔ ném ProductServiceError khi không kết nối được (0.772922ms)
+[2026-12-12T08:58:35.332Z] ✔ createProductClient (179.477061ms)
+[2026-12-12T08:58:35.332Z] ℹ tests 21
+[2026-12-12T08:58:35.332Z] ℹ suites 4
+[2026-12-12T08:58:35.332Z] ℹ pass 21
+[2026-12-12T08:58:35.332Z] ℹ fail 0
+[2026-12-12T08:58:35.332Z] ℹ cancelled 0
+[2026-12-12T08:58:35.332Z] ℹ skipped 0
+[2026-12-12T08:58:35.332Z] ℹ todo 0
+[2026-12-12T08:58:35.332Z] ℹ duration_ms 660.73163
+[2026-12-12T08:58:35.332Z] ℹ start of coverage report
+[2026-12-12T08:58:35.332Z] ℹ -------------------------------------------------------------------
+[2026-12-12T08:58:35.332Z] ℹ file               | line % | branch % | funcs % | uncovered lines
+[2026-12-12T08:58:35.332Z] ℹ -------------------------------------------------------------------
+[2026-12-12T08:58:35.332Z] ℹ src                |        |          |         | 
+[2026-12-12T08:58:35.332Z] ℹ  app.js            | 100.00 |   100.00 |  100.00 | 
+[2026-12-12T08:58:35.332Z] ℹ  product-client.js | 100.00 |   100.00 |  100.00 | 
+[2026-12-12T08:58:35.332Z] ℹ -------------------------------------------------------------------
+[2026-12-12T08:58:35.332Z] ℹ all files          | 100.00 |   100.00 |  100.00 | 
+[2026-12-12T08:58:35.332Z] ℹ -------------------------------------------------------------------
+[2026-12-12T08:58:35.332Z] ℹ end of coverage report
+[Pipeline] sh
+[2026-12-12T08:58:35.608Z] + sed -i s#^SF:#SF:app/order-service/# coverage/lcov.info
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+Post stage
+[Pipeline] archiveArtifacts
+[2026-12-12T08:58:35.732Z] Archiving artifacts
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (SonarQube Analysis)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] tool
+[Pipeline] dir
+[2026-12-12T08:58:35.929Z] Running in /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3
+[Pipeline] {
+[Pipeline] withSonarQubeEnv
+[2026-12-12T08:58:35.967Z] Injecting SonarQube environment variables using the configuration: SonarQube
+[Pipeline] {
+[Pipeline] sh
+[2026-12-12T08:58:36.272Z] + /var/jenkins_home/tools/hudson.plugins.sonar.SonarRunnerInstallation/SonarScanner/bin/sonar-scanner -Dsonar.projectVersion=7-1ffb5b1
+[2026-12-12T08:58:36.523Z] 08:58:36.483 INFO  Scanner configuration file: /var/jenkins_home/tools/hudson.plugins.sonar.SonarRunnerInstallation/SonarScanner/conf/sonar-scanner.properties
+[2026-12-12T08:58:36.523Z] 08:58:36.488 INFO  Project root configuration file: /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/sonar-project.properties
+[2026-12-12T08:58:36.523Z] 08:58:36.515 INFO  SonarScanner CLI 7.3.0.5189
+[2026-12-12T08:58:36.774Z] 08:58:36.528 INFO  Linux 6.6.87.2-microsoft-standard-WSL2 amd64
+[2026-12-12T08:58:40.005Z] 08:58:39.501 INFO  Communicating with SonarQube Community Build 26.12.0.136340
+[2026-12-12T08:58:40.005Z] 08:58:39.502 INFO  JRE provisioning: os[linux], arch[x86_64]
+[2026-12-12T08:58:40.256Z] 08:58:40.050 INFO  Starting SonarScanner Engine...
+[2026-12-12T08:58:40.256Z] 08:58:40.050 INFO  Java 21.0.13.1 Eclipse Adoptium (64-bit)
+[2026-12-12T08:58:43.487Z] 08:58:43.393 INFO  Load global settings
+[2026-12-12T08:58:43.738Z] 08:58:43.628 INFO  Load global settings (done) | time=234ms
+[2026-12-12T08:58:43.738Z] 08:58:43.644 INFO  Server id: AA2DD71C-AaJpYVsBkrtknRH-J_XF
+[2026-12-12T08:58:44.290Z] 08:58:44.247 INFO  Loading required plugins
+[2026-12-12T08:58:44.290Z] 08:58:44.249 INFO  Load plugins index
+[2026-12-12T08:58:44.540Z] 08:58:44.296 INFO  Load plugins index (done) | time=44ms
+[2026-12-12T08:58:44.540Z] 08:58:44.297 INFO  Load/download plugins
+[2026-12-12T08:58:44.540Z] 08:58:44.309 INFO  Load/download plugins (done) | time=12ms
+[2026-12-12T08:58:44.791Z] 08:58:44.696 INFO  Load project settings for component key: 'nt548-lab2-cau3'
+[2026-12-12T08:58:44.791Z] 08:58:44.724 INFO  Load project settings for component key: 'nt548-lab2-cau3' (done) | time=27ms
+[2026-12-12T08:58:44.791Z] 08:58:44.746 INFO  Process project properties
+[2026-12-12T08:58:45.042Z] 08:58:44.913 INFO  Process project properties (done) | time=167ms
+[2026-12-12T08:58:45.042Z] 08:58:44.930 INFO  Project key: nt548-lab2-cau3
+[2026-12-12T08:58:45.042Z] 08:58:44.931 INFO  Base dir: /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3
+[2026-12-12T08:58:45.042Z] 08:58:44.932 INFO  Working dir: /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/.scannerwork
+[2026-12-12T08:58:45.042Z] 08:58:44.979 INFO  Load quality profiles
+[2026-12-12T08:58:45.042Z] 08:58:45.035 INFO  Load quality profiles (done) | time=55ms
+[2026-12-12T08:58:45.293Z] 08:58:45.073 INFO  Load active rules
+[2026-12-12T08:58:45.544Z] 08:58:45.321 INFO  Load active rules (done) | time=248ms
+[2026-12-12T08:58:45.544Z] 08:58:45.332 INFO  Load analysis cache
+[2026-12-12T08:58:45.544Z] 08:58:45.355 INFO  Load analysis cache (7.7 kB) | time=22ms
+[2026-12-12T08:58:45.544Z] 08:58:45.485 INFO  Preprocessing files...
+[2026-12-12T08:58:45.795Z] 08:58:45.543 INFO  1 language detected in 10 preprocessed files (done) | time=58ms
+[2026-12-12T08:58:45.795Z] 08:58:45.544 INFO  0 files ignored because of scm ignore settings
+[2026-12-12T08:58:45.795Z] 08:58:45.548 INFO  Loading plugins for detected languages
+[2026-12-12T08:58:45.795Z] 08:58:45.549 INFO  Load/download plugins
+[2026-12-12T08:58:45.795Z] 08:58:45.570 INFO  Load/download plugins (done) | time=21ms
+[2026-12-12T08:58:46.046Z] 08:58:45.821 INFO  Load project repositories
+[2026-12-12T08:58:46.046Z] 08:58:46.023 INFO  Load project repositories (done) | time=202ms
+[2026-12-12T08:58:46.297Z] 08:58:46.071 INFO  Indexing files...
+[2026-12-12T08:58:46.297Z] 08:58:46.071 INFO  Project configuration:
+[2026-12-12T08:58:46.297Z] 08:58:46.072 INFO    Excluded sources for coverage: **/src/server.js
+[2026-12-12T08:58:46.297Z] 08:58:46.093 INFO  10 files indexed (done) | time=21ms
+[2026-12-12T08:58:46.297Z] 08:58:46.095 INFO  Quality profile for js: Sonar way core
+[2026-12-12T08:58:46.297Z] 08:58:46.101 INFO  ------------- Run sensors on module NT548 Lab 2 Cau 3 - Microservices
+[2026-12-12T08:58:46.297Z] 08:58:46.169 INFO  Load metrics repository
+[2026-12-12T08:58:46.297Z] 08:58:46.212 INFO  Load metrics repository (done) | time=43ms
+[2026-12-12T08:58:46.849Z] 08:58:46.829 INFO  Reflections took 117 ms to scan 1 urls, producing 30 keys and 313 values
+[2026-12-12T08:58:47.100Z] 08:58:46.974 INFO  Sensor IaC YAML File Type Classification Sensor [iac]
+[2026-12-12T08:58:47.100Z] 08:58:46.979 INFO  Sensor IaC YAML File Type Classification Sensor [iac] (done) | time=5ms
+[2026-12-12T08:58:47.100Z] 08:58:46.980 INFO  Sensor IaC hadolint report Sensor [iac]
+[2026-12-12T08:58:47.100Z] 08:58:46.980 INFO  Sensor IaC hadolint report Sensor [iac] (done) | time=1ms
+[2026-12-12T08:58:47.100Z] 08:58:46.980 INFO  Sensor Java Config Sensor [iac]
+[2026-12-12T08:58:47.100Z] 08:58:46.980 INFO  There are no files to be analyzed for the Java language
+[2026-12-12T08:58:47.100Z] 08:58:46.981 INFO  Sensor Java Config Sensor [iac] (done) | time=0ms
+[2026-12-12T08:58:47.100Z] 08:58:46.981 INFO  Sensor IaC Docker Sensor [iac]
+[2026-12-12T08:58:47.100Z] 08:58:46.985 INFO  There are no files to be analyzed for the Docker language
+[2026-12-12T08:58:47.100Z] 08:58:46.986 INFO  Sensor IaC Docker Sensor [iac] (done) | time=3ms
+[2026-12-12T08:58:47.100Z] 08:58:46.986 INFO  Sensor HTML [web]
+[2026-12-12T08:58:47.100Z] 08:58:46.998 INFO  Sensor HTML [web] (done) | time=13ms
+[2026-12-12T08:58:47.100Z] 08:58:46.999 INFO  Sensor JavaScript/TypeScript Coverage [javascript]
+[2026-12-12T08:58:47.100Z] 08:58:46.999 INFO  Analysing [/var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/order-service/coverage/lcov.info, /var/jenkins_home/workspace/nt548-lab2-cau3/lab2/cau3/app/product-service/coverage/lcov.info]
+[2026-12-12T08:58:47.100Z] 08:58:47.057 INFO  Sensor JavaScript/TypeScript Coverage [javascript] (done) | time=58ms
+[2026-12-12T08:58:47.100Z] 08:58:47.057 INFO  Sensor TextAndSecretsSensor [text]
+[2026-12-12T08:58:47.351Z] 08:58:47.102 INFO  Available processors: 16
+[2026-12-12T08:58:47.351Z] 08:58:47.102 INFO  Using 16 threads for analysis.
+[2026-12-12T08:58:47.602Z] 08:58:47.577 INFO  Start fetching files for the text and secrets analysis
+[2026-12-12T08:58:47.602Z] 08:58:47.592 INFO  Using Git CLI to retrieve dirty files
+[2026-12-12T08:58:47.853Z] 08:58:47.620 INFO  Retrieving language associated files and files included via "sonar.text.inclusions" that are tracked by git
+[2026-12-12T08:58:47.853Z] 08:58:47.621 INFO  Starting the text and secrets analysis
+[2026-12-12T08:58:47.853Z] 08:58:47.623 INFO  10 source files to be analyzed for the text and secrets analysis
+[2026-12-12T08:58:47.853Z] 08:58:47.663 INFO  10/10 source files have been analyzed for the text and secrets analysis
+[2026-12-12T08:58:47.853Z] 08:58:47.670 INFO  Sensor TextAndSecretsSensor [text] (done) | time=612ms
+[2026-12-12T08:58:47.853Z] 08:58:47.674 INFO  ------------- Run sensors on project
+[2026-12-12T08:58:48.104Z] 08:58:48.036 INFO  Sensor JavaScript/TypeScript/CSS analysis [javascript]
+[2026-12-12T08:58:48.655Z] 08:58:48.380 INFO  Detected os: Linux arch: amd64 alpine: false. Platform: LINUX_X64
+[2026-12-12T08:58:48.655Z] 08:58:48.380 INFO  Deploy location /var/jenkins_home/.sonar/js/node-runtime, tagetRuntime: /var/jenkins_home/.sonar/js/node-runtime/node,  version: /var/jenkins_home/.sonar/js/node-runtime/version.txt
+[2026-12-12T08:58:48.655Z] 08:58:48.411 INFO  Using embedded Node.js runtime.
+[2026-12-12T08:58:48.655Z] 08:58:48.412 INFO  Using Node.js executable: '/var/jenkins_home/.sonar/js/node-runtime/node'.
+[2026-12-12T08:58:51.147Z] 08:58:50.825 INFO  Memory configuration: OS (7750 MB), Node.js (2240 MB).
+[2026-12-12T08:58:51.147Z] 08:58:50.835 INFO  gRPC analyze-project server listening on 127.0.0.1:38767
+[2026-12-12T08:58:51.147Z] 08:58:51.025 INFO  Plugin version: [14.6.0.46571]
+[2026-12-12T08:58:55.271Z] 08:58:54.591 INFO  Found 0 tsconfig.json file(s): []
+[2026-12-12T08:58:56.183Z] 08:58:55.830 INFO  10 source files to be analyzed
+[2026-12-12T08:58:56.183Z] 08:58:55.831 INFO  Analyzing 10 file(s) using default options [lib: lib.es2024.d.ts, lib.dom.d.ts]
+[2026-12-12T08:58:56.183Z] 08:58:55.832 INFO  10/10 source files have been analyzed
+[2026-12-12T08:58:56.183Z] 08:58:55.845 INFO  Hit the cache for 0 out of 10
+[2026-12-12T08:58:56.183Z] 08:58:55.846 INFO  Miss the cache for 10 out of 10: ANALYSIS_MODE_INELIGIBLE [10/10]
+[2026-12-12T08:58:56.183Z] 08:58:55.846 INFO  Sensor JavaScript/TypeScript/CSS analysis [javascript] (done) | time=7810ms
+[2026-12-12T08:58:56.183Z] 08:58:55.847 INFO  Sensor IaC Project Sensor [iac]
+[2026-12-12T08:58:56.183Z] 08:58:55.848 INFO  Sensor IaC Project Sensor [iac] (done) | time=1ms
+[2026-12-12T08:58:56.183Z] 08:58:55.849 INFO  Sensor Zero Coverage Sensor
+[2026-12-12T08:58:56.183Z] 08:58:55.863 INFO  Sensor Zero Coverage Sensor (done) | time=15ms
+[2026-12-12T08:58:56.183Z] 08:58:55.864 INFO  ------------- Gather SCA dependencies on project
+[2026-12-12T08:58:56.183Z] 08:58:55.868 INFO  Dependency analysis skipped
+[2026-12-12T08:58:56.183Z] 08:58:55.878 INFO  SCM Publisher SCM provider for this project is: git
+[2026-12-12T08:58:56.183Z] 08:58:55.878 INFO  SCM Publisher 1 source file to be analyzed
+[2026-12-12T08:58:56.183Z] 08:58:56.044 INFO  SCM Publisher 1/1 source file have been analyzed (done) | time=164ms
+[2026-12-12T08:58:56.183Z] 08:58:56.047 INFO  CPD Executor 1 file had no CPD blocks
+[2026-12-12T08:58:56.183Z] 08:58:56.047 INFO  CPD Executor Calculating CPD for 6 files
+[2026-12-12T08:58:56.183Z] 08:58:56.053 INFO  CPD Executor CPD calculation finished (done) | time=6ms
+[2026-12-12T08:58:56.183Z] 08:58:56.058 INFO  SCM revision ID '1ffb5b146c5e08d481209a90649b0b6210d13ce7'
+[2026-12-12T08:58:56.183Z] 08:58:56.127 INFO  Analysis report generated in 69ms, dir size=197.7 kB
+[2026-12-12T08:58:56.183Z] 08:58:56.149 INFO  Analysis report compressed in 21ms, zip size=52.5 kB
+[2026-12-12T08:58:56.433Z] 08:58:56.201 INFO  Analysis report uploaded in 52ms
+[2026-12-12T08:58:56.434Z] 08:58:56.202 INFO  ANALYSIS SUCCESSFUL, you can find the results at: http://sonarqube:9000/dashboard?id=nt548-lab2-cau3
+[2026-12-12T08:58:56.434Z] 08:58:56.203 INFO  Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+[2026-12-12T08:58:56.434Z] 08:58:56.203 INFO  More about the report processing at http://sonarqube:9000/api/ce/task?id=ff5381ea-3922-48e4-bf86-ce79aa9809a1
+[2026-12-12T08:58:56.434Z] 08:58:56.347 INFO  Analysis total time: 16.219 s
+[2026-12-12T08:58:56.434Z] 08:58:56.375 INFO  SonarScanner Engine completed successfully
+[2026-12-12T08:58:56.434Z] 08:58:56.406 INFO  EXECUTION SUCCESS
+[2026-12-12T08:58:56.434Z] 08:58:56.408 INFO  Total time: 19.965s
+[Pipeline] }
+[Pipeline] // withSonarQubeEnv
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Quality Gate)
+[Pipeline] timeout
+[2026-12-12T08:58:56.687Z] Timeout set to expire in 5 min 0 sec
+[Pipeline] {
+[Pipeline] waitForQualityGate
+[2026-12-12T08:58:56.731Z] Checking status of SonarQube task 'ff5381ea-3922-48e4-bf86-ce79aa9809a1' on server 'SonarQube'
+[2026-12-12T08:58:56.742Z] SonarQube task 'ff5381ea-3922-48e4-bf86-ce79aa9809a1' status is 'PENDING'
+[2026-12-12T08:58:59.391Z] SonarQube task 'ff5381ea-3922-48e4-bf86-ce79aa9809a1' status is 'SUCCESS'
+[2026-12-12T08:58:59.391Z] SonarQube task 'ff5381ea-3922-48e4-bf86-ce79aa9809a1' completed. Quality gate is 'ERROR'
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build Images)
+Stage "Build Images" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Trivy Scan)
+Stage "Trivy Scan" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Push Images)
+Stage "Push Images" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to Kubernetes)
+Stage "Deploy to Kubernetes" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Smoke Test)
+Stage "Smoke Test" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] sh
+[2026-12-12T08:59:00.486Z] + kubectl -n demo-app get deploy,pods,svc -o wide
+[2026-12-12T08:59:00.486Z] NAME                              READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS        IMAGES                                           SELECTOR
+[2026-12-12T08:59:00.486Z] deployment.apps/order-service     2/2     2            2           6m51s   order-service     localhost:5001/nt548/order-service:5-deb5fd1     app=order-service
+[2026-12-12T08:59:00.486Z] deployment.apps/product-service   2/2     2            2           6m51s   product-service   localhost:5001/nt548/product-service:5-deb5fd1   app=product-service
+[2026-12-12T08:59:00.486Z] 
+[2026-12-12T08:59:00.486Z] NAME                                   READY   STATUS    RESTARTS   AGE   IP           NODE      NOMINATED NODE   READINESS GATES
+[2026-12-12T08:59:00.486Z] pod/order-service-55b4c46766-sqz9f     1/1     Running   0          83s   10.42.0.14   reh-k3s   <none>           <none>
+[2026-12-12T08:59:00.486Z] pod/order-service-55b4c46766-vxbst     1/1     Running   0          95s   10.42.0.13   reh-k3s   <none>           <none>
+[2026-12-12T08:59:00.486Z] pod/product-service-7897c99884-6ntkl   1/1     Running   0          83s   10.42.0.15   reh-k3s   <none>           <none>
+[2026-12-12T08:59:00.486Z] pod/product-service-7897c99884-jxf9c   1/1     Running   0          95s   10.42.0.12   reh-k3s   <none>           <none>
+[2026-12-12T08:59:00.486Z] 
+[2026-12-12T08:59:00.486Z] NAME                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE     SELECTOR
+[2026-12-12T08:59:00.486Z] service/order-service     NodePort    10.43.230.85    <none>        3002:30080/TCP   6m51s   app=order-service
+[2026-12-12T08:59:00.486Z] service/product-service   ClusterIP   10.43.116.191   <none>        3001/TCP         6m51s   app=product-service
+[Pipeline] sh
+[2026-12-12T08:59:00.771Z] + docker image rm localhost:5001/nt548/product-service:7-1ffb5b1 localhost:5001/nt548/order-service:7-1ffb5b1
+[2026-12-12T08:59:00.771Z] + true
+[Pipeline] sh
+[2026-12-12T08:59:01.060Z] + rollback product-service localhost:5001/nt548/product-service:7-1ffb5b1
+[2026-12-12T08:59:01.060Z] + name=product-service
+[2026-12-12T08:59:01.060Z] + new_image=localhost:5001/nt548/product-service:7-1ffb5b1
+[2026-12-12T08:59:01.060Z] + kubectl -n demo-app get deployment product-service --ignore-not-found -o jsonpath={.spec.template.spec.containers[0].image}
+[2026-12-12T08:59:01.060Z] + current=localhost:5001/nt548/product-service:5-deb5fd1
+[2026-12-12T08:59:01.060Z] + [ -z localhost:5001/nt548/product-service:7-1ffb5b1 ]
+[2026-12-12T08:59:01.060Z] + [ localhost:5001/nt548/product-service:5-deb5fd1 != localhost:5001/nt548/product-service:7-1ffb5b1 ]
+[2026-12-12T08:59:01.060Z] + echo product-service: không đổi image trong build này, giữ nguyên
+[2026-12-12T08:59:01.060Z] product-service: không đổi image trong build này, giữ nguyên
+[2026-12-12T08:59:01.060Z] + rollback order-service localhost:5001/nt548/order-service:7-1ffb5b1
+[2026-12-12T08:59:01.060Z] + name=order-service
+[2026-12-12T08:59:01.060Z] + new_image=localhost:5001/nt548/order-service:7-1ffb5b1
+[2026-12-12T08:59:01.060Z] + kubectl -n demo-app get deployment order-service --ignore-not-found -o jsonpath={.spec.template.spec.containers[0].image}
+[2026-12-12T08:59:01.060Z] + current=localhost:5001/nt548/order-service:5-deb5fd1
+[2026-12-12T08:59:01.060Z] + [ -z localhost:5001/nt548/order-service:7-1ffb5b1 ]
+[2026-12-12T08:59:01.060Z] + [ localhost:5001/nt548/order-service:5-deb5fd1 != localhost:5001/nt548/order-service:7-1ffb5b1 ]
+[2026-12-12T08:59:01.060Z] + echo order-service: không đổi image trong build này, giữ nguyên
+[2026-12-12T08:59:01.060Z] order-service: không đổi image trong build này, giữ nguyên
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+ERROR: Pipeline aborted due to quality gate failure: ERROR
+Finished: FAILURE

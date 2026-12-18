@@ -1,0 +1,211 @@
+// NT548 Lab 2 Câu 3 – CI/CD cho 2 microservice (product-service, order-service).
+// Luồng: Checkout → Test → SonarQube → Quality Gate → Build → Trivy → Push → Deploy k3s → Smoke test.
+//
+// Cấu hình cần có trong Jenkins (xem lab2/cau3/README.md):
+//   - Global property DOCKERHUB_USER = username Docker Hub
+//   - Credentials: dockerhub-creds (Username/Password, password = Access Token),
+//                  app-internal-api-key (Secret text, khóa nội bộ giữa 2 dịch vụ),
+//                  sonar-token (Secret text, dùng trong cấu hình SonarQube server)
+//   - SonarQube server tên 'SonarQube' (URL http://sonarqube:9000)
+//   - Tool SonarQube Scanner tên 'SonarScanner' (SONAR_RUNNER_HOME = /opt/sonar-scanner, có sẵn trong image)
+//   - Biến KUBECONFIG đã có sẵn trong container Jenkins (docker-compose.ci.yml)
+
+pipeline {
+    agent any
+
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timestamps()
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '15'))
+    }
+
+    triggers {
+        githubPush()
+    }
+
+    environment {
+        APP_DIR = 'lab2/cau3'
+        K8S_NAMESPACE = 'demo-app'
+        // Cố định phiên bản để các lần quét lặp lại được, không tự nhận image mới qua tag latest
+        TRIVY_IMAGE = 'aquasec/trivy:0.77.0'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                script {
+                    if (!env.DOCKERHUB_USER?.trim()) {
+                        error('Chưa đặt global property DOCKERHUB_USER trong Jenkins')
+                    }
+                    env.GIT_SHORT = sh(script: 'git rev-parse --short=7 HEAD', returnStdout: true).trim()
+                    env.IMAGE_TAG = "${env.BUILD_NUMBER}-${env.GIT_SHORT}"
+                    env.PRODUCT_IMAGE = "${env.DOCKERHUB_USER}/product-service:${env.IMAGE_TAG}"
+                    env.ORDER_IMAGE = "${env.DOCKERHUB_USER}/order-service:${env.IMAGE_TAG}"
+                    currentBuild.displayName = "#${env.BUILD_NUMBER} ${env.IMAGE_TAG}"
+                }
+                echo "Image tag: ${env.IMAGE_TAG}"
+            }
+        }
+
+        stage('Test') {
+            steps {
+                script {
+                    for (svc in ['product-service', 'order-service']) {
+                        dir("${APP_DIR}/app/${svc}") {
+                            sh 'npm ci --no-audit --no-fund'
+                            sh 'npm test'
+                            // node:test ghi SF:src/... ; SonarQube chạy từ lab2/cau3 nên cần tiền tố app/<svc>/
+                            sh "sed -i 's#^SF:#SF:app/${svc}/#' coverage/lcov.info"
+                        }
+                    }
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: "${APP_DIR}/app/*/coverage/lcov.info", allowEmptyArchive: true
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+                    dir(APP_DIR) {
+                        withSonarQubeEnv('SonarQube') {
+                            sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectVersion=${env.IMAGE_TAG}"
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                // Cần webhook SonarQube → http://jenkins:8080/sonarqube-webhook/
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Build Images') {
+            steps {
+                dir("${APP_DIR}/app/product-service") {
+                    sh 'docker build --pull --build-arg APP_VERSION="$IMAGE_TAG" -t "$PRODUCT_IMAGE" .'
+                }
+                dir("${APP_DIR}/app/order-service") {
+                    sh 'docker build --pull --build-arg APP_VERSION="$IMAGE_TAG" -t "$ORDER_IMAGE" .'
+                }
+            }
+        }
+
+        stage('Trivy Scan') {
+            steps {
+                // Tùy chọn theo đề: báo cáo lỗ hổng HIGH/CRITICAL, không chặn pipeline (--exit-code 0)
+                sh '''
+                    scan() {
+                      docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                        -v trivy-cache:/root/.cache/ "$TRIVY_IMAGE" image \
+                        --severity HIGH,CRITICAL --exit-code 0 --no-progress "$1" > "$2"
+                      cat "$2"
+                    }
+                    scan "$PRODUCT_IMAGE" trivy-product-service.txt
+                    scan "$ORDER_IMAGE" trivy-order-service.txt
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-*.txt', allowEmptyArchive: true
+                }
+            }
+        }
+
+        stage('Push Images') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                  usernameVariable: 'DOCKER_USER',
+                                                  passwordVariable: 'DOCKER_TOKEN')]) {
+                    sh '''
+                        echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push "$PRODUCT_IMAGE"
+                        docker push "$ORDER_IMAGE"
+                    '''
+                }
+            }
+            post {
+                always {
+                    sh 'docker logout || true'
+                }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                withCredentials([string(credentialsId: 'app-internal-api-key', variable: 'INTERNAL_API_KEY')]) {
+                    sh '''
+                        kubectl apply -f "$APP_DIR/k8s/namespace.yaml"
+                        kubectl apply -f "$APP_DIR/k8s/configmap.yaml"
+                        # Secret lấy từ Jenkins Credentials, không dùng secret.example.yaml
+                        kubectl -n "$K8S_NAMESPACE" create secret generic app-secret \
+                          --from-literal=INTERNAL_API_KEY="$INTERNAL_API_KEY" \
+                          --dry-run=client -o yaml | kubectl apply -f -
+                    '''
+                }
+                sh '''
+                    sed "s#IMAGE_PLACEHOLDER#$PRODUCT_IMAGE#" "$APP_DIR/k8s/product-service.yaml" | kubectl apply -f -
+                    sed "s#IMAGE_PLACEHOLDER#$ORDER_IMAGE#" "$APP_DIR/k8s/order-service.yaml" | kubectl apply -f -
+                    kubectl -n "$K8S_NAMESPACE" annotate deployment/product-service deployment/order-service \
+                      kubernetes.io/change-cause="Jenkins build $BUILD_NUMBER, image tag $IMAGE_TAG" --overwrite
+                    kubectl -n "$K8S_NAMESPACE" rollout status deployment/product-service --timeout=180s
+                    kubectl -n "$K8S_NAMESPACE" rollout status deployment/order-service --timeout=180s
+                '''
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                sh '''
+                    # Jenkins chạy trong container: gọi NodePort qua IP nội bộ của node k3s
+                    NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+                    bash "$APP_DIR/scripts/smoke-test.sh" "http://$NODE_IP:30080" "$IMAGE_TAG"
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'kubectl -n "$K8S_NAMESPACE" get deploy,pods,svc -o wide || true'
+            // Image đã ở Docker Hub và k3s có kho image riêng: xóa bản cục bộ của build này để không đầy ổ đĩa
+            sh 'docker image rm "$PRODUCT_IMAGE" "$ORDER_IMAGE" 2>/dev/null || true'
+        }
+        success {
+            echo "Triển khai thành công phiên bản ${env.IMAGE_TAG}"
+        }
+        // unsuccessful gồm cả FAILURE và ABORTED (hết thời gian, bấm dừng giữa lúc deploy)
+        unsuccessful {
+            // Chỉ rollback dịch vụ đã nhận image của build này. Lỗi trước bước deploy, hoặc dịch vụ
+            // chưa kịp đổi image, thì giữ nguyên bản đang chạy.
+            sh '''
+                rollback() {
+                  name="$1"; new_image="$2"
+                  current=$(kubectl -n "$K8S_NAMESPACE" get deployment "$name" --ignore-not-found \
+                    -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null || true)
+                  if [ -z "$new_image" ] || [ "$current" != "$new_image" ]; then
+                    echo "$name: không đổi image trong build này, giữ nguyên"
+                  elif kubectl -n "$K8S_NAMESPACE" rollout undo "deployment/$name"; then
+                    kubectl -n "$K8S_NAMESPACE" rollout status "deployment/$name" --timeout=120s || true
+                  else
+                    echo "$name: chưa có revision trước để rollback (lần deploy đầu tiên)"
+                  fi
+                }
+                rollback product-service "${PRODUCT_IMAGE:-}"
+                rollback order-service "${ORDER_IMAGE:-}"
+            '''
+        }
+    }
+}

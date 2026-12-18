@@ -1,0 +1,104 @@
+# Test và coverage chạy trên máy cá nhân - 12/12/2026 15:58 - Node v24.14.1
+
+## app/product-service: npm test
+
+> product-service@1.0.0 pretest
+> node -e "require('node:fs').mkdirSync('coverage', { recursive: true })"
+
+
+> product-service@1.0.0 test
+> node --test --experimental-test-coverage --test-coverage-include=src/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info
+
+▶ product-service không bật API key
+  ✔ GET /health trả về trạng thái và phiên bản (90.1129ms)
+  ✔ GET /products trả về danh sách sản phẩm (8.1751ms)
+  ✔ GET /products/:id trả về đúng sản phẩm (2.5489ms)
+  ✔ GET /products/:id trả 404 khi không tồn tại (10.0527ms)
+  ✔ route không tồn tại trả 404 (3.4958ms)
+  ✔ không lộ header x-powered-by (4.0911ms)
+✔ product-service không bật API key (148.5106ms)
+▶ product-service bật API key
+  ✔ /health không cần API key (16.2172ms)
+  ✔ /products từ chối khi thiếu API key (4.6489ms)
+  ✔ /products từ chối khi sai API key (5.4578ms)
+  ✔ /products chấp nhận API key đúng (3.5395ms)
+✔ product-service bật API key (36.0584ms)
+ℹ tests 10
+ℹ suites 2
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3193.6172
+ℹ start of coverage report
+ℹ -------------------------------------------------------------
+ℹ file         | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------
+ℹ src          |        |          |         | 
+ℹ  app.js      | 100.00 |   100.00 |  100.00 | 
+ℹ  products.js | 100.00 |   100.00 |  100.00 | 
+ℹ -------------------------------------------------------------
+ℹ all files    | 100.00 |   100.00 |  100.00 | 
+ℹ -------------------------------------------------------------
+ℹ end of coverage report
+exit code: 0
+
+## app/order-service: npm test
+
+> order-service@1.0.0 pretest
+> node -e "require('node:fs').mkdirSync('coverage', { recursive: true })"
+
+
+> order-service@1.0.0 test
+> node --test --experimental-test-coverage --test-coverage-include=src/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info
+
+▶ validateOrder
+  ✔ chấp nhận đơn hợp lệ (1.4759ms)
+  ✔ từ chối productId rỗng hoặc sai kiểu (0.3886ms)
+  ✔ từ chối quantity không hợp lệ (0.3881ms)
+✔ validateOrder (4.2878ms)
+▶ createApp
+  ✔ bắt buộc truyền productClient (2.8542ms)
+✔ createApp (3.4321ms)
+▶ order-service HTTP API
+  ✔ GET /health trả về trạng thái và phiên bản (105.562ms)
+  ✔ POST /orders tạo đơn và tính tổng tiền (109.9784ms)
+  ✔ POST /orders trả 400 khi dữ liệu sai (7.3225ms)
+  ✔ POST /orders trả 400 khi JSON hỏng (4.5543ms)
+  ✔ POST /orders trả 404 khi sản phẩm không tồn tại (4.5445ms)
+  ✔ POST /orders trả 409 khi hết hàng (4.2421ms)
+  ✔ POST /orders trả 503 khi product-service không phản hồi (4.3101ms)
+  ✔ lỗi không mong muốn trả 500 (4.0275ms)
+  ✔ route không tồn tại trả 404 (1.8577ms)
+✔ order-service HTTP API (282.3085ms)
+▶ createProductClient
+  ✔ bắt buộc có baseUrl (1.5923ms)
+  ✔ lấy sản phẩm và gửi kèm API key (85.277ms)
+  ✔ không gửi header khi không có API key (4.1992ms)
+  ✔ mã hóa id trong URL (3.2722ms)
+  ✔ trả null khi sản phẩm không tồn tại (2.1607ms)
+  ✔ ném ProductServiceError khi product-service trả 5xx (2.4143ms)
+  ✔ ném ProductServiceError khi quá thời gian chờ (107.0996ms)
+  ✔ ném ProductServiceError khi không kết nối được (0.9975ms)
+✔ createProductClient (238.1833ms)
+ℹ tests 21
+ℹ suites 4
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1380.1959
+ℹ start of coverage report
+ℹ -------------------------------------------------------------------
+ℹ file               | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------------
+ℹ src                |        |          |         | 
+ℹ  app.js            | 100.00 |   100.00 |  100.00 | 
+ℹ  product-client.js | 100.00 |   100.00 |  100.00 | 
+ℹ -------------------------------------------------------------------
+ℹ all files          | 100.00 |   100.00 |  100.00 | 
+ℹ -------------------------------------------------------------------
+ℹ end of coverage report
+exit code: 0
